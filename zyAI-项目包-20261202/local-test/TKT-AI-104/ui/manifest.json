@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-UI",
+  "status": "Review",
+  "artifacts": [
+    {
+      "path": "RC1_UI_USER_TEST_CHECKLIST.md",
+      "sha256": "7E8B7DA1C6A63737B8504C74A360E81073FC6357BA0E769D7DB8610105EDBE92"
+    },
+    {
+      "path": "r1/R1_UI_PASSWORD_TOGGLE_REVIEW.md",
+      "sha256": "211836414F046827AC2451B21F89317D8EE86F8D0640590006EBA3DED61C849E"
+    },
+    {
+      "path": "r1/evidence/r1-password-toggle-measurements.json",
+      "sha256": "C3B861E0279EF10EEF98BB6A8DC9317415EC7A7741F3787E357A0DFD0ED5AFC9"
+    },
+    {
+      "path": "r1/evidence/r1-login-375-focus.png",
+      "sha256": "2BBE17836B2E274BB8BA23EFC767CDC45BD4F313A7D2A9383CD2DEFA9A3F748B"
+    },
+    {
+      "path": "r1/evidence/r1-login-390.png",
+      "sha256": "A22BCCBD2BAEDEC7F325BEB06966DD2C8597D10685D49BB970558DD93FA834A1"
+    },
+    {
+      "path": "r1/evidence/r1-login-428.png",
+      "sha256": "E6D26980513FF80087DD4FC7A84A25DD0AC6EFA85F4684CD63826941714C2495"
+    }
+  ],
+  "sources": [
+    {
+      "path": "frontend/src/views/auth/LoginView.vue",
+      "sha256": "D4A136FDE53E078210B2D39F68A9E6358CC4FDE5506B18F3F7C6E569D464E728"
+    },
+    {
+      "path": "frontend/scripts/test-login-password-toggle.mjs",
+      "sha256": "1159A0DF55EC2B1BC173DD6638FC33C8933FCD0CC796B2BA7C058E5CC0D35222"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "ticket_id": "TKT-AI-104-FE-R1",
+  "measured_at": "2026-08-03T14:33:27.080Z",
+  "candidate_url": "http://127.0.0.1:4173/auth/login",
+  "candidate_kind": "compiled_static_frontend",
+  "backend_started": false,
+  "real_accounts_used": false,
+  "database_connected": false,
+  "interaction": "password-toggle-only; no form input or submission",
+  "keyboard_contract": {
+    "element": "native button",
+    "type": "button",
+    "tab_focus": "native tabIndex 0",
+    "activation": "native Enter and Space activation",
+    "accessible_name": "dynamic 显示密码 / 隐藏密码"
+  },
+  "widths": {
+    "375": {
+      "initial": {
+        "document": {
+          "bodyScrollWidth": 375,
+          "scrollHeight": 900,
+          "scrollWidth": 375
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": false,
+          "height": 44,
+          "left": 306.66668701171875,
+          "right": 350.66668701171875,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 375,
+          "height": 900,
+          "width": 375
+        }
+      },
+      "shown": {
+        "document": {
+          "bodyScrollWidth": 375,
+          "scrollHeight": 900,
+          "scrollWidth": 375
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "text",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "隐藏密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 306.66668701171875,
+          "right": 350.66668701171875,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 375,
+          "height": 900,
+          "width": 375
+        }
+      },
+      "restored": {
+        "document": {
+          "bodyScrollWidth": 375,
+          "scrollHeight": 900,
+          "scrollWidth": 375
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 306.66668701171875,
+          "right": 350.66668701171875,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 375,
+          "height": 900,
+          "width": 375
+        }
+      }
+    },
+    "390": {
+      "initial": {
+        "document": {
+          "bodyScrollWidth": 390,
+          "scrollHeight": 900,
+          "scrollWidth": 390
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": false,
+          "height": 44,
+          "left": 321.3333435058594,
+          "right": 365.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 390,
+          "height": 900,
+          "width": 390
+        }
+      },
+      "shown": {
+        "document": {
+          "bodyScrollWidth": 390,
+          "scrollHeight": 900,
+          "scrollWidth": 390
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "text",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "隐藏密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 321.3333435058594,
+          "right": 365.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 390,
+          "height": 900,
+          "width": 390
+        }
+      },
+      "restored": {
+        "document": {
+          "bodyScrollWidth": 390,
+          "scrollHeight": 900,
+          "scrollWidth": 390
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 321.3333435058594,
+          "right": 365.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 390,
+          "height": 900,
+          "width": 390
+        }
+      }
+    },
+    "428": {
+      "initial": {
+        "document": {
+          "bodyScrollWidth": 428,
+          "scrollHeight": 900,
+          "scrollWidth": 428
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": false,
+          "height": 44,
+          "left": 355.3333435058594,
+          "right": 399.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 428,
+          "height": 900,
+          "width": 428
+        }
+      },
+      "shown": {
+        "document": {
+          "bodyScrollWidth": 428,
+          "scrollHeight": 900,
+          "scrollWidth": 428
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "text",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "隐藏密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 355.3333435058594,
+          "right": 399.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 428,
+          "height": 900,
+          "width": 428
+        }
+      },
+      "restored": {
+        "document": {
+          "bodyScrollWidth": 428,
+          "scrollHeight": 900,
+          "scrollWidth": 428
+        },
+        "fixed": [],
+        "outside": [],
+        "passwordType": "password",
+        "title": "登录 · 智营AI",
+        "toggle": {
+          "ariaLabel": "显示密码",
+          "bottom": 342.3645935058594,
+          "focused": true,
+          "height": 44,
+          "left": 355.3333435058594,
+          "right": 399.3333435058594,
+          "role": "button",
+          "tabIndex": 0,
+          "top": 298.3645935058594,
+          "type": "button",
+          "width": 44
+        },
+        "url": "http://127.0.0.1:4173/auth/login",
+        "viewport": {
+          "clientHeight": 900,
+          "clientWidth": 428,
+          "height": 900,
+          "width": 428
+        }
+      }
+    }
+  },
+  "result": {
+    "widths_checked": [
+      375,
+      390,
+      428
+    ],
+    "all_no_horizontal_overflow": true,
+    "all_no_outside_elements": true,
+    "all_no_fixed_obstruction": true,
+    "all_toggles_44_by_44": true,
+    "all_native_buttons": true,
+    "all_dynamic_labels": true,
+    "all_password_types_toggle": true
+  }
+}

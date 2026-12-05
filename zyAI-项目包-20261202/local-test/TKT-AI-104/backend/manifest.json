@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-BE",
+  "component": "backend",
+  "status": "Review",
+  "candidate_root": ".",
+  "artifacts": [
+    {
+      "path": "artifacts/TKT-AI-104-backend-candidate.zip",
+      "sha256": "9F4FCBAFC05141F41F34F19BBF009559B7920F178046AC8B7984C791B763F4A9"
+    }
+  ],
+  "sources": [
+    {
+      "path": "backend/uv.lock",
+      "sha256": "7FE3F3B8D5192B213E79050E796C7FF59D05DD1300AE1CDFAF45B9A28129DDAA"
+    }
+  ],
+  "source": {
+    "manifest": "manifests/source-copy.json",
+    "sha256": "34D98F806D5E6587CA269A89743E1D55B656666E072E8AB6B31071C4F9EAC2DD",
+    "verified_files": 77,
+    "mismatches": 0
+  },
+  "candidate": {
+    "manifest": "manifests/candidate-files.sha256",
+    "sha256": "DC3EB8A9B30A50C0B477A69D75DEE1A728EBE3E7A0DC6A2FD9A94193FEB59646",
+    "verified_files": 87,
+    "mismatches": 0
+  },
+  "artifact": {
+    "path": "artifacts/TKT-AI-104-backend-candidate.zip",
+    "sha256": "9F4FCBAFC05141F41F34F19BBF009559B7920F178046AC8B7984C791B763F4A9",
+    "bytes": 302392,
+    "entries": 88,
+    "prohibited_entries": 0
+  },
+  "smoke": {
+    "evidence": "evidence/smoke-result.json",
+    "sha256": "4476C646BA431C82E114835FA0BC64A51F9CDDC5C9E23AA158A0AC96FDB08988",
+    "result": "passed",
+    "health_status": 200,
+    "openapi_status": 200,
+    "script_handoff_route_present": true,
+    "unauthenticated_topics_status": 401,
+    "listener_closed_after_test": true
+  },
+  "runtime": {
+    "database": ".local/tkt-ai-104.db",
+    "bind": "127.0.0.1:18081",
+    "process_state": ".local/backend-process.json",
+    "listener_left_running": false
+  },
+  "safety_boundaries": [
+    "Candidate writes are restricted to local-test/TKT-AI-104/backend.",
+    "The authoritative backend/.local/test.db is never read, written, or copied.",
+    "PostgreSQL, production, real authentication, external models, billing, VideoTask execution, deployment, and publishing are prohibited.",
+    "External providers are disabled and the service binds only to 127.0.0.1.",
+    "Mutable .local and evidence files are excluded from the candidate ZIP."
+  ],
+  "test_conclusion": {
+    "result": "passed",
+    "summary": "Source and candidate integrity passed with zero mismatches; health and OpenAPI returned 200, unauthenticated topics returned 401, and the local listener was closed after smoke testing.",
+    "full_business_e2e": "not_run_out_of_scope",
+    "postgresql": "not_run_out_of_scope",
+    "production": "not_run_prohibited"
+  },
+  "verifiable_files": [
+    {
+      "role": "source_manifest",
+      "path": "manifests/source-copy.json",
+      "sha256": "34D98F806D5E6587CA269A89743E1D55B656666E072E8AB6B31071C4F9EAC2DD"
+    },
+    {
+      "role": "candidate_manifest",
+      "path": "manifests/candidate-files.sha256",
+      "sha256": "DC3EB8A9B30A50C0B477A69D75DEE1A728EBE3E7A0DC6A2FD9A94193FEB59646"
+    },
+    {
+      "role": "candidate_archive",
+      "path": "artifacts/TKT-AI-104-backend-candidate.zip",
+      "sha256": "9F4FCBAFC05141F41F34F19BBF009559B7920F178046AC8B7984C791B763F4A9"
+    },
+    {
+      "role": "archive_hash_sidecar",
+      "path": "artifacts/TKT-AI-104-backend-candidate.zip.sha256"
+    },
+    {
+      "role": "smoke_evidence",
+      "path": "evidence/smoke-result.json",
+      "sha256": "4476C646BA431C82E114835FA0BC64A51F9CDDC5C9E23AA158A0AC96FDB08988"
+    },
+    {
+      "role": "runtime_instructions",
+      "path": "README.md"
+    },
+    {
+      "role": "credential_free_template",
+      "path": "env.local.example"
+    },
+    {
+      "role": "risk_report",
+      "path": "RISK_REPORT.md"
+    }
+  ],
+  "manifest_policy": {
+    "included_in_candidate_manifest": false,
+    "included_in_candidate_archive": false,
+    "self_hash_embedded": false,
+    "reason": "QA handoff metadata added after the approved immutable candidate and artifact were frozen."
+  }
+}

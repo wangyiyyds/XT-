@@ -1,0 +1,54 @@
+{
+  "ticket_id": "TKT-AI-101-QA / FE人工确认接线独立复验",
+  "measured_at": "2026-08-03T03:45:00+08:00",
+  "measurement_executor": "项目经理（补充复验证据）",
+  "qa_claim_boundary": "智营程序员5未把本地浏览器权限阻塞期间的测量冒充为本人执行；项目经理接管后在同一QA fixture完成只读测量并关闭临时服务与标签页。",
+  "method": "127.0.0.1:4176同源iframe布局视口；使用冻结构建的MatrixDailyTaskView组件CSS及与确认态DOM一致的QA fixture。",
+  "component_css": "qa/build-fe-package-confirm/assets/MatrixDailyTaskView-DNfKCuzR.css",
+  "component_css_sha256": "71531E00986FF3B8B444E2DF324F97D96D2A7CF934105F7969D9ECD4511FEFDE",
+  "measurements": [
+    {
+      "width": 375,
+      "document_scroll_equals_client": true,
+      "body_scroll_equals_client": true,
+      "main_scroll_equals_client": true,
+      "horizontal_overflow": false,
+      "ready_section_within_viewport": true,
+      "confirmed_section_within_viewport": true,
+      "ready_confirm_button_visible": true,
+      "ready_confirm_button_height": 44,
+      "confirmed_confirm_button_count": 0,
+      "confirmed_preflight_visible": true,
+      "fixed_element_count": 0,
+      "note": "主容器边界矩形存在亚像素比较误差；scrollWidth与业务区块均无溢出。"
+    },
+    {
+      "width": 390,
+      "document_scroll_equals_client": true,
+      "body_scroll_equals_client": true,
+      "main_scroll_equals_client": true,
+      "horizontal_overflow": false,
+      "ready_section_within_viewport": true,
+      "confirmed_section_within_viewport": true,
+      "ready_confirm_button_visible": true,
+      "ready_confirm_button_height": 44,
+      "confirmed_confirm_button_count": 0,
+      "confirmed_preflight_visible": true,
+      "fixed_element_count": 0
+    },
+    {
+      "width": 428,
+      "document_scroll_equals_client": true,
+      "body_scroll_equals_client": true,
+      "main_scroll_equals_client": true,
+      "horizontal_overflow": false,
+      "ready_section_within_viewport": true,
+      "confirmed_section_within_viewport": true,
+      "ready_confirm_button_visible": true,
+      "ready_confirm_button_height": 44,
+      "confirmed_confirm_button_count": 0,
+      "confirmed_preflight_visible": true,
+      "fixed_element_count": 0
+    }
+  ]
+}

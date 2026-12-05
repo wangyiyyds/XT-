@@ -1,0 +1,49 @@
+{
+  "ticket_id": "TKT-AI-101-FE",
+  "environment": "local Vite + local FastAPI + one-time SQLite test database",
+  "production_data_used": false,
+  "measurements": [
+    {
+      "viewport_width": 375,
+      "state": "ready package detail with one actual citation",
+      "client_width": 360,
+      "scroll_width": 360,
+      "main_client_width": 360,
+      "main_scroll_width": 360,
+      "visible_text_complete": true,
+      "actual_citation_count": 1,
+      "fixed_content_bottom_count": 0,
+      "minimum_visible_button_height": 44,
+      "screenshot": "package-detail-375.png"
+    },
+    {
+      "viewport_width": 390,
+      "state": "compliance-blocked child package detail",
+      "client_width": 375,
+      "scroll_width": 375,
+      "main_client_width": 375,
+      "main_scroll_width": 375,
+      "visible_text_complete": true,
+      "parent_package_visible": true,
+      "actual_citation_count": 0,
+      "fixed_content_bottom_count": 0,
+      "minimum_visible_button_height": 44,
+      "screenshot": "package-blocked-390.png"
+    },
+    {
+      "viewport_width": 428,
+      "state": "flat package list before detail load",
+      "client_width": 413,
+      "scroll_width": 413,
+      "main_client_width": 413,
+      "main_scroll_width": 413,
+      "package_rows": 2,
+      "row_overflow_count": 0,
+      "task_citation_state": "not_loaded",
+      "detail_initially_absent": true,
+      "fixed_content_bottom_count": 0,
+      "minimum_visible_button_height": 44,
+      "screenshot": "package-list-428.png"
+    }
+  ]
+}

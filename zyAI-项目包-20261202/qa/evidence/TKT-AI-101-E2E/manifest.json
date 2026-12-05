@@ -1,0 +1,118 @@
+{
+  "ticket_id": "TKT-AI-101-QA / QA-NEXT-E2E-001",
+  "observed_at": "2026-08-03T13:00:00+08:00",
+  "status": "Review",
+  "decision": "APPROVE",
+  "scope": "Local ASGI HTTP fact-closed journey plus frozen frontend state and responsive evidence",
+  "frozen_sha256": {
+    "backend/app/schemas.py": "554148270B77907C811066EB8711661B6781B126DAD298CE0425C1E2C1C0EAE5",
+    "backend/app/services/content_daily_tasks.py": "0079843C8DC1D3697C9D7E53659A409DEBAC99B8B551EA1A2FAF76D77AF27055",
+    "backend/app/api/routes/content_marketing.py": "676823D32E2B6861C94A7B0387001BAE23762CBC620871619A28BA0010C5B402",
+    "backend/tests/test_content_daily_tasks.py": "7B25337BCC46EFC9EECD2FC9F320554F74C0B06DA8FC78041F8106A0CB1E7014",
+    "backend/app/services/matrix_revision_execution.py": "06509A9225CCCF57AFC937FBAF079A714C94DFAF6F0A207C725387F5535830E9",
+    "backend/tests/test_matrix_revision_execution.py": "1C36855C25450FDAEEF571585778C724F73AC4849EC76BD0158BEF91DAFF2E9C"
+  },
+  "runtime_route": {
+    "method": "POST",
+    "path": "/api/v1/content-marketing/tasks/{task_id}/packages/{package_id}/revisions",
+    "endpoint": "post_daily_content_revision",
+    "verified": true
+  },
+  "executions": [
+    {
+      "entry": "qa/test_matrix_daily_e2e.py",
+      "actual": "3 passed, 39 warnings in 5.53s",
+      "exit_code": 0,
+      "coverage": "six frozen hashes, runtime route/mock-only boundary, A/B HTTP fact closure, create/queue/confirm/revision unknown-result replay, real citations, version parent chain, video handoff, combined 375/390/428 evidence"
+    },
+    {
+      "entry": "copied backend revision_result + revision_execute_http + matrix_revision_execution",
+      "actual": "16 passed, 35 deselected in 16.50s",
+      "exit_code": 0,
+      "coverage": "strict request, forged facts, A/B, same/different key, CAS, concurrency, constraint rollback, live-provider fail-closed"
+    },
+    {
+      "entry": "copied backend create/queue/retry/package-read/package-confirm/revision-preflight/video-handoff related set",
+      "actual": "22 passed, 27 deselected in 21.47s",
+      "exit_code": 0
+    },
+    {
+      "entry": "qa/test_fe_package_version_tree_gate.mjs",
+      "actual": "QA package-version-tree independent checks passed",
+      "exit_code": 0
+    },
+    {
+      "entry": "qa/test_fe_package_confirm_gate.mjs",
+      "actual": "31 passed",
+      "exit_code": 0
+    },
+    {
+      "entry": "qa/test_fe_revision_preflight_state.mjs",
+      "actual": "6 passed",
+      "exit_code": 0
+    },
+    {
+      "entry": "Ruff check and format --check on six frozen files plus qa/test_matrix_daily_e2e.py",
+      "actual": "All checks passed; 7 files already formatted",
+      "exit_code": 0
+    }
+  ],
+  "database_isolation": {
+    "qa_runtime_root": "qa/runtime-matrix-daily-e2e-20260803-r2",
+    "qa_database": "qa/runtime-matrix-daily-e2e-20260803-r2/backend/.local/test.db",
+    "qa_database_bytes": 729088,
+    "qa_database_sha256": "CD5FB0C8F74E988C06EC79620656AC2F5954978718BAB85C4AF16E01928D4C8C",
+    "runtime_files": 189,
+    "runtime_bytes": 3542882,
+    "default_backend_database_accessed": false,
+    "default_backend_database_evidence_used": false,
+    "runtime_copy_deleted": false
+  },
+  "qa_artifacts": {
+    "qa/test_matrix_daily_e2e.py": "D0EADB454A5F5B1EA1D7D8B68BCD3B3746EFEFAFC6BE6311AD4C3CE42C41F5F0",
+    "qa/fe_package_version_tree_measurements.json": "9DF2A51E13FFA2E38936B0721EDB56CDB8DDD9934487CD73A684550B8A59966B",
+    "qa/fe_package_confirm_measurements.json": "E845C4B887FB084D4C89A2F6796694069716336970A3014BCA1880947200FA53",
+    "qa/fe_revision_preflight_measurements.json": "3749DC7257E5CAB3FC9FABBED735857E651366F8368164F21A76DDFEE7F299AD"
+  },
+  "responsive_summary": {
+    "widths": [375, 390, 428],
+    "horizontal_overflow": false,
+    "business_fixed_elements": 0,
+    "minimum_interactive_height": 44,
+    "states": [
+      "loading",
+      "empty",
+      "failure",
+      "partial",
+      "confirmed",
+      "version_tree",
+      "weak_network_recovery"
+    ]
+  },
+  "historical_entry_excluded": {
+    "entry": "qa/test_fe_runtime_evidence.py",
+    "actual": "collection stopped because it intentionally freezes the older R4 View SHA D7C0FA01..., while the current approved View is 34FBD7FE...",
+    "classification": "known historical evidence drift already recorded in BASELINE_TEST_RELEASE_20260803.md; not a current product failure"
+  },
+  "evidence_boundary": {
+    "initial_package_generation": "local service fixture; no worker or model API",
+    "revision_execution": "real authenticated POST /revisions through in-process ASGI",
+    "video_handoff": "real authenticated GET video-handoff-intent through in-process ASGI",
+    "responsive_measurement": "current frozen JSON and screenshots revalidated; no new browser capture"
+  },
+  "not_executed": [
+    "production or PostgreSQL connection",
+    "real account access",
+    "paid model or billing call",
+    "external service startup",
+    "deployment",
+    "upload",
+    "publishing",
+    "fresh browser recapture"
+  ],
+  "risks": [
+    "python-jose datetime.utcnow deprecation warnings remain",
+    "pytest-asyncio default loop-scope warning remains",
+    "frontend does not yet expose a revision-execution UI; this gate validates the new backend HTTP route and existing frozen frontend states separately"
+  ]
+}

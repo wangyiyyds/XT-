@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-QA",
+  "status": "Review",
+  "decision": "APPROVE",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.10",
+    "node": "24.14.0",
+    "vite": "5.4.21",
+    "vue_tsc": "2.2.12"
+  },
+  "producer_manifests": [
+    {
+      "path": "backend/manifest.json",
+      "sha256": "56EC62E1E13FD227B8852AAF1209743678DD49C234A28853ABF08A745AAB4FB5"
+    },
+    {
+      "path": "fixtures/manifest.json",
+      "sha256": "FA15881B0F89866B0CBCBC6ABAE53989C08F9DEB75EA7101F68E2DF9BE6C2024"
+    },
+    {
+      "path": "frontend/manifest.json",
+      "sha256": "BE3C9D52C223F8516CB000A271867381031FDE98332F59539A32DA51320FFA1F"
+    },
+    {
+      "path": "ui/manifest.json",
+      "sha256": "E39CE0276C5EA195872B8B952145DEE188126302113BD38F804A861629EA39D5"
+    }
+  ],
+  "qa_files": [
+    {
+      "path": "qa/final-report.md",
+      "sha256": "4DB7912DAB8FEFDFD9028CA1A265FEF14831B589B2E6C1BE7CA3C9B44CB7A33D"
+    },
+    {
+      "path": "qa/TRACEABILITY.md",
+      "sha256": "68ACEF831BCA592B48B24DB607C68539360234CBAAFDB6FE3FFEFE53ADE63D60"
+    },
+    {
+      "path": "qa/PLAN.md",
+      "sha256": "2C3A67AB15C20FFC33E5355E4C08D7F1C45769BC8C2E79737632B7E9CCAC1381"
+    },
+    {
+      "path": "qa/gate.py",
+      "sha256": "AB0BBEDEAB84E956E73C49F649D8D279EA87B87285575C053318399644AF53C0"
+    },
+    {
+      "path": "qa/test_gate.py",
+      "sha256": "D50CAC59418D175BB0EE5ED16EA8B620BDD04E8D494270ACDE376789450671A7"
+    },
+    {
+      "path": "qa/test_backend_candidate.py",
+      "sha256": "ACF873B646EFF5312228B951A1FCE0FAE192BFC9244520012721D0F1C0929F5C"
+    },
+    {
+      "path": "qa/runtime_smoke.py",
+      "sha256": "437AD8E9FDC041BDCCCE3096D4C619057692DBC1853B103FC101430CD709EC0E"
+    },
+    {
+      "path": "qa/verify_static_evidence.py",
+      "sha256": "2682E2E6CDF74859C0889D52F03BACD80AB52A5FBB5AE8AB4E4D4EC64BAB10CA"
+    },
+    {
+      "path": "qa/current-gate.json",
+      "sha256": "76E0A01D33EEC8E4F37968C23CD98582008394449E3C61E0765A02B7528FCC2D"
+    },
+    {
+      "path": "qa/evidence/runtime-smoke.json",
+      "sha256": "F467B351FFFB026CB0A157B67B2995268481D5AFF49C3D4816B03BF0299BB957"
+    },
+    {
+      "path": "qa/evidence/static-evidence.json",
+      "sha256": "42DD0FD5A50EF64330EC33B20C367F6D81E3D57DD85E13808688AA9129137A51"
+    }
+  ],
+  "isolated_databases": [
+    {
+      "path": "qa/runtime/backend/final-candidate.db",
+      "bytes": 643072,
+      "sha256": "4B9AD179F6F384D1701783C24132F2066898828E87A8C87B6DBAB9797A3F3E40"
+    },
+    {
+      "path": "qa/runtime/server-smoke/tkt-ai-104-final.db",
+      "bytes": 618496,
+      "sha256": "B2C91AE443777E3ABCA4A4F4FC1FAD70E9743CBB2EFCF93E60E671A269EEDFAB"
+    }
+  ],
+  "verification": {
+    "input_gate": "6 unit tests passed; real gate INPUTS_READY with 19 checked and 0 violations",
+    "backend": "4 QA nodes passed; 135 warnings",
+    "fixtures": "VALID plus 6 unit tests passed",
+    "runtime": "2 migrations/start/stop cycles passed; ports 8000 and 4173 closed",
+    "frontend": "8 suites passed; 253 internal checks; strict app/node typecheck passed",
+    "build": "998 modules; isolated output matched 60 frozen dist hashes",
+    "responsive": "375/390/428; no overflow/outside/fixed obstruction; native 44x44 button; accessible dynamic name",
+    "final_port_check": "8000, 4173, 5173, and 18081 have no listener"
+  },
+  "prohibited_default_database_used": false,
+  "external_or_production_path_used": false,
+  "known_limits": [
+    "Responsive/browser artifacts were produced by the approved FE/UI gates and independently hash-verified by QA; QA did not create new browser captures.",
+    "The process smoke is local unauthenticated availability and shutdown evidence; authenticated business behavior is covered by isolated ASGI/backend tests and frozen frontend suites.",
+    "Production, PostgreSQL, real accounts, paid models, billing, VideoTask execution, deployment, upload, and publishing remain prohibited and untested."
+  ]
+}

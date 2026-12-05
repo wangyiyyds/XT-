@@ -1,0 +1,29 @@
+{
+  "ticket_id": "TKT-AI-104-QA",
+  "status": "passed",
+  "source_files_checked": 52,
+  "dist_files_checked": 60,
+  "isolated_build_matches_frozen_dist": true,
+  "frontend_measurements_sha256": "2D4FAEE8E4BEA0A4BCA135E6C679B004BC06CC9C4CFE5A22157292CA7E858A4B",
+  "ui_measurements_sha256": "C3B861E0279EF10EEF98BB6A8DC9317415EC7A7741F3787E357A0DFD0ED5AFC9",
+  "ui_screenshot_sha256": {
+    "375": "2BBE17836B2E274BB8BA23EFC767CDC45BD4F313A7D2A9383CD2DEFA9A3F748B",
+    "390": "A22BCCBD2BAEDEC7F325BEB06966DD2C8597D10685D49BB970558DD93FA834A1",
+    "428": "E6D26980513FF80087DD4FC7A84A25DD0AC6EFA85F4684CD63826941714C2495"
+  },
+  "widths": [
+    375,
+    390,
+    428
+  ],
+  "responsive": {
+    "horizontal_overflow": false,
+    "outside_elements": 0,
+    "fixed_obstruction": false,
+    "minimum_touch_target": "44x44",
+    "native_button": true,
+    "tab_index_zero": true,
+    "dynamic_accessible_name": true,
+    "password_toggle_and_restore": true
+  }
+}

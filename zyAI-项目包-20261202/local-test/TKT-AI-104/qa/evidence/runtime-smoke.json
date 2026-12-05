@@ -1,0 +1,42 @@
+{
+  "ticket_id": "TKT-AI-104-QA",
+  "status": "passed",
+  "database": "D:\\商协会文档\\ai-content-marketing-platform\\local-test\\TKT-AI-104\\qa\\runtime\\server-smoke\\tkt-ai-104-final.db",
+  "database_bytes": 618496,
+  "cycles": [
+    {
+      "cycle": 1,
+      "migration_exit": 0,
+      "health_status": 200,
+      "openapi_status": 200,
+      "unauthenticated_topics_status": 401,
+      "frontend_login_status": 200,
+      "frontend_product_status": 200,
+      "backend_pid": 22964,
+      "frontend_pid": 14124
+    },
+    {
+      "cycle": 2,
+      "migration_exit": 0,
+      "health_status": 200,
+      "openapi_status": 200,
+      "unauthenticated_topics_status": 401,
+      "frontend_login_status": 200,
+      "frontend_product_status": 200,
+      "backend_pid": 2320,
+      "frontend_pid": 13344
+    }
+  ],
+  "ports_closed": {
+    "8000": true,
+    "4173": true
+  },
+  "providers": {
+    "sms": "disabled",
+    "llm": "disabled",
+    "tts": "disabled",
+    "stock": "disabled",
+    "redis": "127.0.0.1:1 unreachable sentinel"
+  },
+  "forbidden_paths_used": []
+}

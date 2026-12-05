@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "forbidden_project_paths": [
+    "backend/.local/test.db"
+  ],
+  "forbidden_project_prefixes": [
+    "backend/.local/",
+    "backend/.env",
+    "frontend/.env",
+    ".runtime/",
+    "deploy/"
+  ],
+  "inputs": [
+    {
+      "name": "backend",
+      "ticket_id": "TKT-AI-104-BE",
+      "producer_dir": "backend",
+      "manifest": "backend/manifest.json",
+      "min_artifacts": 1,
+      "min_sources": 1,
+      "allowed_source_prefixes": [
+        "backend/"
+      ]
+    },
+    {
+      "name": "fixtures",
+      "ticket_id": "TKT-AI-104-FIXTURE",
+      "producer_dir": "fixtures",
+      "manifest": "fixtures/manifest.json",
+      "min_artifacts": 1,
+      "min_sources": 1,
+      "allowed_source_prefixes": [
+        "backend/app/services/",
+        "backend/tests/"
+      ]
+    },
+    {
+      "name": "frontend",
+      "ticket_id": "TKT-AI-104-FE",
+      "producer_dir": "frontend",
+      "manifest": "frontend/manifest.json",
+      "min_artifacts": 1,
+      "min_sources": 1,
+      "allowed_source_prefixes": [
+        "frontend/src/",
+        "frontend/scripts/",
+        "frontend/package.json",
+        "frontend/pnpm-lock.yaml"
+      ]
+    },
+    {
+      "name": "ui",
+      "ticket_id": "TKT-AI-104-UI",
+      "producer_dir": "ui",
+      "manifest": "ui/manifest.json",
+      "min_artifacts": 1,
+      "min_sources": 1,
+      "allowed_source_prefixes": [
+        "frontend/src/",
+        "frontend/scripts/",
+        "design/"
+      ]
+    }
+  ]
+}

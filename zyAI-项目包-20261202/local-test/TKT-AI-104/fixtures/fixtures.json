@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "fixture_id": "TKT-AI-104-SYNTHETIC-AB-RC1",
+  "synthetic": true,
+  "synthetic_notice": "SYNTHETIC TEST DATA ONLY. No record is a real account, generation, case, citation, platform action, or business result.",
+  "source_contracts": [
+    {
+      "name": "actual_citation",
+      "read_only_source": "backend/app/services/content_marketing_contract.py",
+      "frozen_fields": [
+        "generation_id",
+        "knowledge_base_id",
+        "knowledge_base_revision",
+        "document_id",
+        "chunk_id",
+        "source_label",
+        "excerpt",
+        "matched_fragment_count",
+        "used_fragment_count"
+      ]
+    },
+    {
+      "name": "typed_revision_result",
+      "read_only_source": "backend/app/services/matrix_revisions.py",
+      "rewrite_types": [
+        "condense",
+        "stronger_hook",
+        "audience_resonance",
+        "refresh"
+      ]
+    },
+    {
+      "name": "script_plan_handoff_intent",
+      "read_only_source": "backend/app/services/matrix_video_handoff.py",
+      "creates_script": false,
+      "creates_video_task": false
+    }
+  ],
+  "agents": [
+    {
+      "id": 91001,
+      "key": "agent_a",
+      "display_name": "Synthetic Agent A",
+      "synthetic": true
+    },
+    {
+      "id": 91002,
+      "key": "agent_b",
+      "display_name": "Synthetic Agent B",
+      "synthetic": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": 92001,
+      "agent_id": 91001,
+      "topic_id": 93001,
+      "task_date": "2026-08-03",
+      "status": "succeeded",
+      "playbook_version_id": 94001,
+      "matrix_identity_version_ids": [
+        95001
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 92002,
+      "agent_id": 91002,
+      "topic_id": 93002,
+      "task_date": "2026-08-03",
+      "status": "succeeded",
+      "playbook_version_id": 94002,
+      "matrix_identity_version_ids": [
+        95002
+      ],
+      "synthetic": true
+    }
+  ],
+  "knowledge_boundary": {
+    "synthetic": true,
+    "knowledge_selection": {
+      "knowledge_base_id": 96001,
+      "revision": 1,
+      "synthetic": true
+    },
+    "retrieval_fragments": [
+      {
+        "synthetic": true,
+        "expected_actual_citation": true,
+        "citation_facts": {
+          "generation_id": "synthetic-gen-a-original",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: this text exists only to test used citation structure.",
+          "matched_fragment_count": 2,
+          "used_fragment_count": 1
+        }
+      },
+      {
+        "synthetic": true,
+        "expected_actual_citation": false,
+        "citation_facts": {
+          "generation_id": "synthetic-gen-a-original",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96202,
+          "source_label": "[SYNTHETIC] unused retrieval diagnostic",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: matched but not used, therefore not an actual citation.",
+          "matched_fragment_count": 1,
+          "used_fragment_count": 0
+        }
+      }
+    ],
+    "expected_boundary": {
+      "knowledge_selection_is_citation": false,
+      "used_fragment_is_actual_citation": true,
+      "unused_fragment_is_actual_citation": false
+    }
+  },
+  "packages": [
+    {
+      "id": 97001,
+      "task_id": 92001,
+      "agent_id": 91001,
+      "matrix_identity_version_id": 95001,
+      "matrix_identity_agent_id": 91001,
+      "playbook_version_id": 94001,
+      "parent_package_id": null,
+      "version": 1,
+      "generation_type": "original",
+      "rewrite_type": null,
+      "status": "confirmed",
+      "confirmed_at": "2026-08-03T09:00:00+08:00",
+      "script_id": null,
+      "generation_id": "synthetic-gen-a-original",
+      "content_json": {
+        "title": "[SYNTHETIC] Agent A original title",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: neutral product explanation with no real-world claim."
+        ]
+      },
+      "compliance_json": {
+        "publishable": true,
+        "status": "ready_for_review",
+        "blocked_claims": [],
+        "actual_citations": [
+          {
+            "generation_id": "synthetic-gen-a-original",
+            "knowledge_base_id": 96001,
+            "knowledge_base_revision": 1,
+            "document_id": 96101,
+            "chunk_id": 96201,
+            "source_label": "[SYNTHETIC] RC1 policy fixture",
+            "excerpt": "SYNTHETIC FIXTURE EXCERPT: this text exists only to test used citation structure.",
+            "matched_fragment_count": 2,
+            "used_fragment_count": 1
+          }
+        ]
+      },
+      "actual_citations": [
+        {
+          "generation_id": "synthetic-gen-a-original",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: this text exists only to test used citation structure.",
+          "matched_fragment_count": 2,
+          "used_fragment_count": 1
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 97002,
+      "task_id": 92001,
+      "agent_id": 91001,
+      "matrix_identity_version_id": 95001,
+      "matrix_identity_agent_id": 91001,
+      "playbook_version_id": 94001,
+      "parent_package_id": 97001,
+      "version": 2,
+      "generation_type": "rewrite",
+      "rewrite_type": "condense",
+      "status": "confirmed",
+      "confirmed_at": "2026-08-03T09:05:00+08:00",
+      "script_id": null,
+      "generation_id": "synthetic-gen-a-condense",
+      "content_json": {
+        "title": "[SYNTHETIC] Condensed title",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: concise neutral explanation."
+        ]
+      },
+      "compliance_json": {
+        "publishable": true,
+        "status": "ready_for_review",
+        "blocked_claims": [],
+        "actual_citations": [
+          {
+            "generation_id": "synthetic-gen-a-condense",
+            "knowledge_base_id": 96001,
+            "knowledge_base_revision": 1,
+            "document_id": 96101,
+            "chunk_id": 96201,
+            "source_label": "[SYNTHETIC] RC1 policy fixture",
+            "excerpt": "SYNTHETIC FIXTURE EXCERPT: concise rewrite citation shape only.",
+            "matched_fragment_count": 1,
+            "used_fragment_count": 1
+          }
+        ]
+      },
+      "actual_citations": [
+        {
+          "generation_id": "synthetic-gen-a-condense",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: concise rewrite citation shape only.",
+          "matched_fragment_count": 1,
+          "used_fragment_count": 1
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 97003,
+      "task_id": 92001,
+      "agent_id": 91001,
+      "matrix_identity_version_id": 95001,
+      "matrix_identity_agent_id": 91001,
+      "playbook_version_id": 94001,
+      "parent_package_id": 97002,
+      "version": 3,
+      "generation_type": "rewrite",
+      "rewrite_type": "stronger_hook",
+      "status": "confirmed",
+      "confirmed_at": "2026-08-03T09:10:00+08:00",
+      "script_id": null,
+      "generation_id": "synthetic-gen-a-hook",
+      "content_json": {
+        "title": "[SYNTHETIC] Stronger opening hook",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: a clearer opening followed by neutral explanation."
+        ]
+      },
+      "compliance_json": {
+        "publishable": true,
+        "status": "ready_for_review",
+        "blocked_claims": [],
+        "actual_citations": [
+          {
+            "generation_id": "synthetic-gen-a-hook",
+            "knowledge_base_id": 96001,
+            "knowledge_base_revision": 1,
+            "document_id": 96101,
+            "chunk_id": 96201,
+            "source_label": "[SYNTHETIC] RC1 policy fixture",
+            "excerpt": "SYNTHETIC FIXTURE EXCERPT: stronger-hook citation shape only.",
+            "matched_fragment_count": 1,
+            "used_fragment_count": 1
+          }
+        ]
+      },
+      "actual_citations": [
+        {
+          "generation_id": "synthetic-gen-a-hook",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: stronger-hook citation shape only.",
+          "matched_fragment_count": 1,
+          "used_fragment_count": 1
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 97004,
+      "task_id": 92001,
+      "agent_id": 91001,
+      "matrix_identity_version_id": 95001,
+      "matrix_identity_agent_id": 91001,
+      "playbook_version_id": 94001,
+      "parent_package_id": 97003,
+      "version": 4,
+      "generation_type": "rewrite",
+      "rewrite_type": "audience_resonance",
+      "status": "confirmed",
+      "confirmed_at": "2026-08-03T09:15:00+08:00",
+      "script_id": null,
+      "generation_id": "synthetic-gen-a-resonance",
+      "content_json": {
+        "title": "[SYNTHETIC] Audience resonance title",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: audience-oriented wording without a real testimonial or outcome."
+        ]
+      },
+      "compliance_json": {
+        "publishable": true,
+        "status": "ready_for_review",
+        "blocked_claims": [],
+        "actual_citations": [
+          {
+            "generation_id": "synthetic-gen-a-resonance",
+            "knowledge_base_id": 96001,
+            "knowledge_base_revision": 1,
+            "document_id": 96101,
+            "chunk_id": 96201,
+            "source_label": "[SYNTHETIC] RC1 policy fixture",
+            "excerpt": "SYNTHETIC FIXTURE EXCERPT: audience-resonance citation shape only.",
+            "matched_fragment_count": 1,
+            "used_fragment_count": 1
+          }
+        ]
+      },
+      "actual_citations": [
+        {
+          "generation_id": "synthetic-gen-a-resonance",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: audience-resonance citation shape only.",
+          "matched_fragment_count": 1,
+          "used_fragment_count": 1
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 97005,
+      "task_id": 92001,
+      "agent_id": 91001,
+      "matrix_identity_version_id": 95001,
+      "matrix_identity_agent_id": 91001,
+      "playbook_version_id": 94001,
+      "parent_package_id": 97004,
+      "version": 5,
+      "generation_type": "rewrite",
+      "rewrite_type": "refresh",
+      "status": "compliance_blocked",
+      "confirmed_at": null,
+      "script_id": null,
+      "generation_id": "synthetic-gen-a-refresh",
+      "content_json": {
+        "title": "[SYNTHETIC BLOCKED CLAIM] Guaranteed employment",
+        "body_sections": [
+          "SYNTHETIC NEGATIVE TEST ONLY: this unsupported outcome must remain blocked."
+        ]
+      },
+      "compliance_json": {
+        "publishable": false,
+        "status": "compliance_blocked",
+        "blocked_claims": [
+          {
+            "claim_key": "synthetic-refresh-claim",
+            "claim_text": "SYNTHETIC NEGATIVE TEST ONLY: guaranteed employment",
+            "claim_type": "employment_promise",
+            "reason_code": "EVIDENCE_REQUIRED"
+          }
+        ],
+        "actual_citations": [
+          {
+            "generation_id": "synthetic-gen-a-refresh",
+            "knowledge_base_id": 96001,
+            "knowledge_base_revision": 1,
+            "document_id": 96101,
+            "chunk_id": 96201,
+            "source_label": "[SYNTHETIC] RC1 policy fixture",
+            "excerpt": "SYNTHETIC FIXTURE EXCERPT: no employment guarantee is provided.",
+            "matched_fragment_count": 1,
+            "used_fragment_count": 1
+          }
+        ]
+      },
+      "actual_citations": [
+        {
+          "generation_id": "synthetic-gen-a-refresh",
+          "knowledge_base_id": 96001,
+          "knowledge_base_revision": 1,
+          "document_id": 96101,
+          "chunk_id": 96201,
+          "source_label": "[SYNTHETIC] RC1 policy fixture",
+          "excerpt": "SYNTHETIC FIXTURE EXCERPT: no employment guarantee is provided.",
+          "matched_fragment_count": 1,
+          "used_fragment_count": 1
+        }
+      ],
+      "synthetic": true
+    },
+    {
+      "id": 98001,
+      "task_id": 92002,
+      "agent_id": 91002,
+      "matrix_identity_version_id": 95002,
+      "matrix_identity_agent_id": 91002,
+      "playbook_version_id": 94002,
+      "parent_package_id": null,
+      "version": 1,
+      "generation_type": "original",
+      "rewrite_type": null,
+      "status": "confirmed",
+      "confirmed_at": "2026-08-03T09:20:00+08:00",
+      "script_id": null,
+      "generation_id": "synthetic-gen-b-original",
+      "content_json": {
+        "title": "[SYNTHETIC] Agent B isolated title",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: Agent B data must not be visible to Agent A."
+        ]
+      },
+      "compliance_json": {
+        "publishable": true,
+        "status": "ready_for_review",
+        "blocked_claims": [],
+        "actual_citations": []
+      },
+      "actual_citations": [],
+      "synthetic": true
+    }
+  ],
+  "revision_cases": [
+    {
+      "rewrite_type": "condense",
+      "parent_package_id": 97001,
+      "result_package_id": 97002,
+      "expected_parent_unchanged": true,
+      "expected_status": "confirmed",
+      "synthetic": true
+    },
+    {
+      "rewrite_type": "stronger_hook",
+      "parent_package_id": 97002,
+      "result_package_id": 97003,
+      "expected_parent_unchanged": true,
+      "expected_status": "confirmed",
+      "synthetic": true
+    },
+    {
+      "rewrite_type": "audience_resonance",
+      "parent_package_id": 97003,
+      "result_package_id": 97004,
+      "expected_parent_unchanged": true,
+      "expected_status": "confirmed",
+      "synthetic": true
+    },
+    {
+      "rewrite_type": "refresh",
+      "parent_package_id": 97004,
+      "result_package_id": 97005,
+      "expected_parent_unchanged": true,
+      "expected_status": "compliance_blocked",
+      "expected_high_risk_bypass_prevented": true,
+      "synthetic": true
+    }
+  ],
+  "script_handoffs": [
+    {
+      "handoff_id": "synthetic-script-handoff-a",
+      "authenticated_agent_id": 91001,
+      "package_id": 97004,
+      "task_id": 92001,
+      "expected_intent": {
+        "package_id": 97004,
+        "task_id": 92001,
+        "topic_id": 93001,
+        "matrix_identity_version_id": 95001,
+        "title": "[SYNTHETIC] Audience resonance title",
+        "body_sections": [
+          "SYNTHETIC TEST COPY: audience-oriented wording without a real testimonial or outcome."
+        ],
+        "requires_script_plan": true
+      },
+      "expected_side_effects": {
+        "script_created": false,
+        "video_task_created": false,
+        "model_called": false,
+        "charged": false,
+        "published": false
+      },
+      "synthetic": true
+    }
+  ],
+  "expected_results": [
+    {
+      "scenario_id": "agent_a_own_package_allowed",
+      "expected": "allowed",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "agent_b_own_package_allowed",
+      "expected": "allowed",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "cross_agent_package_hidden",
+      "expected": "not_found_fail_closed",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "knowledge_selection_not_citation",
+      "expected": "excluded_from_actual_citations",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "unused_retrieval_not_citation",
+      "expected": "excluded_from_actual_citations",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "citation_generation_mismatch_rejected",
+      "expected": "REVISION_RESULT_CITATION_GENERATION_MISMATCH",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "refresh_high_risk_blocked",
+      "expected": "compliance_blocked",
+      "synthetic": true
+    },
+    {
+      "scenario_id": "script_handoff_intent_only",
+      "expected": "requires_script_plan_without_side_effects",
+      "synthetic": true
+    }
+  ]
+}

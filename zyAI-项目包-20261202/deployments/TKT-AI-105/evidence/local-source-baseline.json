@@ -1,0 +1,46 @@
+{
+  "ticket_id": "TKT-AI-105",
+  "checked_at": "2026-08-04T01:39:46+08:00",
+  "final_manifest": {
+    "path": "local-test/TKT-AI-104/qa/final-manifest.json",
+    "sha256": "CFF6FEA2A71F5127E8479A4980F54A77DD4C9AEDD79D3939D608C4CC648AF47E"
+  },
+  "producer_manifests": [
+    {
+      "path": "backend/manifest.json",
+      "sha256": "56EC62E1E13FD227B8852AAF1209743678DD49C234A28853ABF08A745AAB4FB5",
+      "match": true
+    },
+    {
+      "path": "fixtures/manifest.json",
+      "sha256": "FA15881B0F89866B0CBCBC6ABAE53989C08F9DEB75EA7101F68E2DF9BE6C2024",
+      "match": true
+    },
+    {
+      "path": "frontend/manifest.json",
+      "sha256": "BE3C9D52C223F8516CB000A271867381031FDE98332F59539A32DA51320FFA1F",
+      "match": true
+    },
+    {
+      "path": "ui/manifest.json",
+      "sha256": "E39CE0276C5EA195872B8B952145DEE188126302113BD38F804A861629EA39D5",
+      "match": true
+    }
+  ],
+  "declared_files_checked": 19,
+  "declared_files_all_match": true,
+  "release_include": {
+    "file_count": 161,
+    "bytes": 1814821,
+    "ordered_hash_list_sha256": "1239D3898F5BFBA0B8968D820B279B2568458E751504014573AF2873FDF04CBB",
+    "archive_sha256": "529C6A4A085C9B6A72BA893EF5035220CBA2BE852335658AF627FD6DB636E95A",
+    "archive_bytes": 487775,
+    "extract_manifest_match": true
+  },
+  "baseline_correction": "The first enumeration incorrectly counted 15 frontend evidence files and 6 backend .ruff_cache files. Both are non-production artifacts and are excluded from the final 161-file package. The first Windows archive used backslash entry names; it was replaced before deployment by a 161-entry portable archive with only forward-slash names.",
+  "prohibited_path_hits": [],
+  "prohibited_path_hit_count": 0,
+  "default_test_database_used": false,
+  "server_connected": true,
+  "server_write_performed": false
+}

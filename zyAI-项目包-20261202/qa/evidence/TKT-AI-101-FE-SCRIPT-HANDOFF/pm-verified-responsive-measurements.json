@@ -1,0 +1,150 @@
+{
+  "source": "isolated production build CSS fixture; no backend/auth/database",
+  "buildDir": "C:/Users/Administrator/AppData/Local/Temp/zhiying-fe-script-handoff-a96cbc5be1864215bb91bda81fe6a48e",
+  "measurements": [
+    {
+      "body": {
+        "clientWidth": 375,
+        "scrollWidth": 375
+      },
+      "boundary": {
+        "clientWidth": 310,
+        "left": 32.66666793823242,
+        "overflowWrap": "anywhere",
+        "right": 342.6666679382324,
+        "scrollWidth": 310,
+        "text": "服务端仅创建或复用 Script；不会创建 VideoTask、调用模型、计费、进入队列、发布或部署。",
+        "whiteSpace": "normal"
+      },
+      "document": {
+        "clientWidth": 375,
+        "scrollWidth": 375
+      },
+      "fixed": [],
+      "height": 900,
+      "loading": {
+        "disabled": true,
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 342.6666679382324,
+        "text": "正在准备分镜…",
+        "visible": true
+      },
+      "outside": [],
+      "passed": true,
+      "retry": {
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 342.6666679382324,
+        "text": "使用同一请求键重试",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 343,
+        "scrollWidth": 343
+      },
+      "status": {
+        "ariaLive": "polite",
+        "role": "status",
+        "text": "正在向服务端创建或复用分镜草稿，请稍候。"
+      },
+      "width": 375
+    },
+    {
+      "body": {
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "boundary": {
+        "clientWidth": 325,
+        "left": 32.66666793823242,
+        "overflowWrap": "anywhere",
+        "right": 357.3333549499512,
+        "scrollWidth": 325,
+        "text": "服务端仅创建或复用 Script；不会创建 VideoTask、调用模型、计费、进入队列、发布或部署。",
+        "whiteSpace": "normal"
+      },
+      "document": {
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "fixed": [],
+      "height": 900,
+      "loading": {
+        "disabled": true,
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 357.3333549499512,
+        "text": "正在准备分镜…",
+        "visible": true
+      },
+      "outside": [],
+      "passed": true,
+      "retry": {
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 357.3333549499512,
+        "text": "使用同一请求键重试",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 358,
+        "scrollWidth": 358
+      },
+      "status": {
+        "ariaLive": "polite",
+        "role": "status",
+        "text": "正在向服务端创建或复用分镜草稿，请稍候。"
+      },
+      "width": 390
+    },
+    {
+      "body": {
+        "clientWidth": 428,
+        "scrollWidth": 428
+      },
+      "boundary": {
+        "clientWidth": 363,
+        "left": 32.66666793823242,
+        "overflowWrap": "anywhere",
+        "right": 395.3333549499512,
+        "scrollWidth": 363,
+        "text": "服务端仅创建或复用 Script；不会创建 VideoTask、调用模型、计费、进入队列、发布或部署。",
+        "whiteSpace": "normal"
+      },
+      "document": {
+        "clientWidth": 428,
+        "scrollWidth": 428
+      },
+      "fixed": [],
+      "height": 900,
+      "loading": {
+        "disabled": true,
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 395.3333549499512,
+        "text": "正在准备分镜…",
+        "visible": true
+      },
+      "outside": [],
+      "passed": true,
+      "retry": {
+        "height": 44,
+        "left": 32.66666793823242,
+        "right": 395.3333549499512,
+        "text": "使用同一请求键重试",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 396,
+        "scrollWidth": 396
+      },
+      "status": {
+        "ariaLive": "polite",
+        "role": "status",
+        "text": "正在向服务端创建或复用分镜草稿，请稍候。"
+      },
+      "width": 428
+    }
+  ]
+}

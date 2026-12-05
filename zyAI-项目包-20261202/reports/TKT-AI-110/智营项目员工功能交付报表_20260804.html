@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>智营项目员工功能交付报表</title>
+  <style>
+    @page { size: A4; margin: 15mm 14mm 16mm; }
+    * { box-sizing: border-box; }
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body {
+      margin: 0;
+      color: #172033;
+      background: #fff;
+      font-family: "DengXian", "Microsoft YaHei", "SimHei", sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.68;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: 29pt; line-height: 1.2; letter-spacing: .04em; }
+    h2 {
+      margin-bottom: 12px;
+      color: #143c8c;
+      font-size: 18pt;
+      line-height: 1.3;
+    }
+    h3 { margin-bottom: 7px; font-size: 12.5pt; color: #1d2a44; }
+    p { margin-bottom: 8px; }
+    ul, ol { margin: 6px 0 10px; padding-left: 1.5em; }
+    li { margin: 2px 0; }
+    .cover {
+      min-height: 255mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22mm 11mm 12mm;
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(49, 208, 180, .36), transparent 27%),
+        linear-gradient(140deg, #0b1c42 0%, #123d88 56%, #147f91 100%);
+      page-break-after: always;
+    }
+    .cover-kicker { color: #a8f2df; font-size: 11pt; letter-spacing: .16em; }
+    .cover-subtitle { max-width: 128mm; color: #deebff; font-size: 14pt; }
+    .cover-line { width: 29mm; height: 4px; margin: 15px 0 20px; background: #63e6c2; }
+    .cover-meta {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.3);
+      color: #d8e7ff;
+      font-size: 10pt;
+    }
+    .page { page-break-before: always; }
+    .page:first-of-type { page-break-before: auto; }
+    .section-label {
+      margin-bottom: 4px;
+      color: #147f91;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .lead { color: #38445b; font-size: 11.5pt; }
+    .callout {
+      margin: 12px 0 16px;
+      padding: 13px 15px;
+      border-left: 5px solid #167d8c;
+      background: #eef8f8;
+      border-radius: 0 8px 8px 0;
+    }
+    .callout strong { color: #0e5662; }
+    .warning { border-left-color: #d88a13; background: #fff7e8; }
+    .warning strong { color: #8a5606; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .metric {
+      min-height: 84px;
+      padding: 13px;
+      border: 1px solid #dbe4f1;
+      border-radius: 10px;
+      background: #f8fbff;
+    }
+    .metric b { display: block; margin-bottom: 2px; color: #143c8c; font-size: 17pt; }
+    .metric span { color: #546179; font-size: 9.5pt; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 15px; font-size: 9pt; }
+    th, td { padding: 7px 8px; border: 1px solid #d9e1ec; vertical-align: top; }
+    th { color: #fff; background: #173d82; text-align: left; }
+    tr:nth-child(even) td { background: #f7f9fc; }
+    .status { white-space: nowrap; font-weight: 700; }
+    .done { color: #13735b; }
+    .review { color: #a46708; }
+    .card {
+      margin: 0 0 12px;
+      padding: 14px 15px;
+      border: 1px solid #dbe4f1;
+      border-radius: 10px;
+      page-break-inside: avoid;
+    }
+    .card-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .role { color: #147f91; font-size: 9pt; font-weight: 700; }
+    .files { color: #68748a; font-size: 8.6pt; word-break: break-all; }
+    .tag {
+      display: inline-block;
+      margin: 1px 3px 1px 0;
+      padding: 1px 6px;
+      color: #155a66;
+      background: #e3f5f3;
+      border-radius: 999px;
+      font-size: 8.5pt;
+    }
+    .gap-list { counter-reset: item; list-style: none; padding-left: 0; }
+    .gap-list li { position: relative; min-height: 30px; margin: 10px 0; padding-left: 39px; }
+    .gap-list li::before {
+      counter-increment: item;
+      content: counter(item);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      color: #fff;
+      background: #173d82;
+      text-align: center;
+      line-height: 27px;
+      font-weight: 700;
+    }
+    .evidence { font-size: 8.7pt; }
+    .evidence code { font-family: Consolas, monospace; font-size: 8pt; word-break: break-all; }
+    .footer-note { margin-top: 18px; padding-top: 8px; border-top: 1px solid #d9e1ec; color: #7a8598; font-size: 8.5pt; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="cover-kicker">ZHIYING AI · DELIVERY AUDIT</div>
+      <div class="cover-line"></div>
+      <h1>智营项目<br />员工功能交付报表</h1>
+      <p class="cover-subtitle">从“员工写了什么”到“为什么前端看不出来”的证据化盘点</p>
+    </div>
+    <div class="cover-meta">
+      <p>统计周期：2026年7月29日—2026年8月4日</p>
+      <p>统计依据：Tickets、实际源码、自动化测试、UI验收与正式站部署记录</p>
+      <p>报告日期：2026年8月4日</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Executive Summary</div>
+    <h2>一、管理结论</h2>
+    <p class="lead">员工确实完成了较多功能，但用户“前端几乎看不出变化”的判断成立。本轮交付主要集中在后端能力、权限安全、自动化测试和部署门禁；最主要的新业务“矩阵日更”在正式前端缺少可发现入口，也没有证据证明正式账号已经建立可见业务数据。</p>
+    <div class="callout">
+      <strong>核心判断：</strong>不是“没人写代码”，而是“工程交付多、用户可见闭环少”。矩阵页面、接口和测试已经存在，但导航入口、任务列表及正式账号数据尚未形成完整体验。
+    </div>
+    <div class="grid">
+      <div class="metric"><b>12张</b><span>矩阵日更相关业务表，并为知识库加入revision追踪</span></div>
+      <div class="metric"><b>10/10</b><span>RC1本地最终门通过，A/B隔离、幂等、合规和恢复链均覆盖</span></div>
+      <div class="metric"><b>266/266</b><span>正式发布前隔离后端测试通过</span></div>
+      <div class="metric"><b>998模块</b><span>前端生产构建完成，专项脚本与类型检查通过</span></div>
+    </div>
+    <h3 style="margin-top:18px">功能总体状态</h3>
+    <table>
+      <thead><tr><th>类别</th><th>已经完成的内容</th><th>状态</th><th>用户可见度</th></tr></thead>
+      <tbody>
+        <tr><td>矩阵日更后端</td><td>任务、内容包、改稿、合规、引用、重试、分镜交接</td><td class="status review">Review/已冻结</td><td>低</td></tr>
+        <tr><td>矩阵日更前端</td><td>创建页、详情页、版本树、人工确认、四类改稿、转分镜</td><td class="status review">Review/已部署</td><td>很低，缺导航</td></tr>
+        <tr><td>登录体验</td><td>密码显示/隐藏、44×44热区、键盘及动态辅助名称</td><td class="status done">Done</td><td>可见</td></tr>
+        <tr><td>文案转视频</td><td>真正“生成视频”按钮，进入模型选择与报价确认页</td><td class="status done">Done</td><td>明显可见</td></tr>
+        <tr><td>QA与发布</td><td>A/B、幂等、合规、三宽、构建、备份、回滚、正式站部署</td><td class="status done">Done</td><td>不直接显示</td></tr>
+      </tbody>
+    </table>
+    <p class="footer-note">说明：Review不等于未写完；当前多个实现门已经APPROVE并冻结，但主开发Ticket的管理状态尚未正式收口。</p>
+  </section>
+
+  <section class="page">
+    <div class="section-label">People & Delivery</div>
+    <h2>二、员工交付明细（后端）</h2>
+    <div class="card">
+      <div class="card-head"><h3>智营程序员2号</h3><span class="role">核心后端 / 本地后端候选</span></div>
+      <p><span class="tag">日更任务</span><span class="tag">幂等</span><span class="tag">归属隔离</span><span class="tag">内容包</span><span class="tag">Script交接</span></p>
+      <ul>
+        <li>建立矩阵日更契约、状态机、数据模型和迁移。</li>
+        <li>实现任务创建、排队、领取、失败重试、部分恢复和结果追踪。</li>
+        <li>同一请求键收敛到同一资源，阻止重复创建、重复执行和重复成本。</li>
+        <li>实现内容包列表、详情、人工确认、真实引用读取、四类改稿预检与执行。</li>
+        <li>把已确认内容包转换为同一代理所属的Script草稿，并复用既有分镜/视频链路。</li>
+        <li>交付隔离SQLite本地后端候选、启动/停止说明和健康/API冒烟验证。</li>
+      </ul>
+      <p><strong>用户感知：</strong>主要是业务底座；只有进入矩阵日更页面并存在真实任务时才会显现。</p>
+      <p class="files">代表文件：backend/app/services/content_daily_tasks.py；backend/app/api/routes/content_marketing.py；backend/app/services/matrix_revision_execution.py；backend/app/services/matrix_script_draft_handoff.py</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>智营程序员3</h3><span class="role">结构化生成 / 合规 / 轮换 / 改稿</span></div>
+      <p><span class="tag">合规阻止</span><span class="tag">真实引用</span><span class="tag">防重复</span><span class="tag">四类改稿</span><span class="tag">A/B夹具</span></p>
+      <ul>
+        <li>实现结构化内容包生成，保留标题、正文段落、生成事实和引用事实。</li>
+        <li>拦截无证据的薪资、就业率、就业承诺、岗位数量、成功案例和限时名额等高风险内容。</li>
+        <li>严格区分“选择了知识库”和“真正命中并使用了引用”。</li>
+        <li>按视角、钩子、CTA、栏目、标题结构等维度执行同日撞题和近期重复检查。</li>
+        <li>实现精简压缩、强化三秒钩子、增强受众共鸣、翻新降重四类改稿；生成子版本，不覆盖原稿。</li>
+        <li>制作不调用付费模型的合成A/B测试数据和反向验证。</li>
+      </ul>
+      <p><strong>用户感知：</strong>几乎全部在服务端执行，本身不会改变首页或内容库外观。</p>
+      <p class="files">代表文件：matrix_generation.py；matrix_compliance.py；matrix_rotation.py；matrix_revisions.py；matrix_video_handoff.py</p>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">People & Delivery</div>
+    <h2>三、员工交付明细（前端、QA与设计）</h2>
+    <div class="card">
+      <div class="card-head"><h3>智营程序员4</h3><span class="role">Vue前端 / 本地前端候选</span></div>
+      <ul>
+        <li>承接矩阵日更创建页和任务详情页：任务状态、失败原因、重试、内容包和账号版本树。</li>
+        <li>实现真实引用、内容包人工确认、四类改稿预检、“生成新版本”及失败安全重试。</li>
+        <li>实现内容包进入分镜准备、继续编辑分镜或进入视频制作的状态化操作。</li>
+        <li>增加弱网、冲突、无权限、迟到响应、结构错误等失败恢复状态。</li>
+        <li>增加登录密码显示/隐藏原生按钮，三宽44×44、键盘可操作、动态aria-label。</li>
+        <li>形成375/390/428本地前端候选、构建清单和运行说明。</li>
+      </ul>
+      <p><strong>用户感知：</strong>代码量较大，但矩阵日更没有主导航入口，因此普通用户很难找到。</p>
+      <p class="files">代表文件：frontend/src/views/content/MatrixDailyTaskView.vue；frontend/src/api/contentMarketing.ts；frontend/src/types/contentMarketing.ts；frontend/src/views/auth/LoginView.vue</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>智营程序员5</h3><span class="role">独立QA / 构建前验收</span></div>
+      <ul>
+        <li>覆盖A/B代理隔离、越权、幂等、重试、并发、合规阻止和损坏归属链反例。</li>
+        <li>复验内容包读取/确认、改稿、版本树、Script交接和前端状态恢复。</li>
+        <li>完成RC1本地10项最终门、19个输入文件零漂移、17/17清单哈希。</li>
+        <li>执行前端253项检查、严格类型检查、998模块构建和三宽验证。</li>
+      </ul>
+      <p><strong>用户感知：</strong>QA提升可靠性，不会产生新的业务按钮或页面。</p>
+      <p class="files">主要证据：qa/RC1_READINESS_20260803.md；local-test/TKT-AI-104/qa/**</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>UI设计师</h3><span class="role">UI/UX审计与视觉验收</span></div>
+      <ul>
+        <li>审查矩阵页的信息层级、加载、失败恢复、44px热区、三宽和无障碍状态。</li>
+        <li>发现并退回“提交后按钮从页面消失”“无有效Script仍进入视频”等确定性问题。</li>
+        <li>复验密码可见按钮、键盘操作和动态辅助名称。</li>
+      </ul>
+      <p><strong>用户感知：</strong>本轮职责是审计与验收，不是整站视觉改版，也没有直接修改业务逻辑。</p>
+      <p class="files">主要证据：design/TKT-AI-101-IMPLEMENTATION_AUDIT.md</p>
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">Release & Incident</div>
+    <h2>四、项目经理与正式站交付</h2>
+    <div class="card">
+      <h3>环境恢复与RC1正式发布</h3>
+      <ul>
+        <li>恢复Python、前端依赖和本地测试环境，重新验证锁文件、后端测试、前端类型与构建。</li>
+        <li>完成代码、PostgreSQL和受限配置备份，保留原应用版本及明确回滚路径。</li>
+        <li>RC1正式覆盖现有智营站；数据库迁移至最新head，5个目标容器运行且backend健康。</li>
+        <li>发布前后46项服务器监听保持一致，没有修改Nginx、DNS、防火墙、其他站点或其他程序。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>“生成视频”故障接管</h3>
+      <ul>
+        <li>第一版仅把“生成视频方案”快捷词自动提交，能够产生方案，但不能直接进入视频任务，用户实测判定不合格。</li>
+        <li>后续重新实现真正的“生成视频”主按钮；原快捷词更名为“生成分镜方案”。</li>
+        <li>无Script时只请求一次现有方案生成SSE；有Script时读取服务端权威记录。</li>
+        <li>草稿由用户确认后进入既有视频模型页面；报价和付费仍需用户二次确认。</li>
+        <li>聊天页不伪造VideoTask，也不绕过报价与付费确认。</li>
+      </ul>
+      <p class="files">代表文件：frontend/src/views/content/TopicChatView.vue；frontend/scripts/test-video-generate-action.mjs；deployments/TKT-AI-109/**</p>
+    </div>
+    <div class="callout warning">
+      <strong>未掩盖的返工：</strong>TKT-AI-106/107的首版只能生成文字方案，未满足“生成视频并看效果”。该问题由用户实测发现，随后由TKT-AI-108/109重做并发布。旧Ticket保留为历史Review记录。
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">Visibility Gap</div>
+    <h2>五、为什么从前端看不出明显改变</h2>
+    <ol class="gap-list">
+      <li><strong>矩阵日更缺少可见导航入口。</strong><br />源码中已经有<code>/content/matrix-daily/create</code>和<code>/content/matrix-daily/tasks/:id</code>路由，但工作台、内容库及主要导航没有“矩阵日更”入口。</li>
+      <li><strong>没有面向用户的矩阵任务列表。</strong><br />当前只有创建页和按ID访问的任务详情页。即使任务存在，用户也没有自然入口查看历史任务。</li>
+      <li><strong>本地合成A/B数据明确没有进入生产。</strong><br />发布包排除了local-test数据库和合成账号。现有证据也不能证明当前正式账号已经配置规则模板、矩阵身份及日更任务。</li>
+      <li><strong>多数成果是不可见的安全能力。</strong><br />幂等、防越权、真实引用、合规拦截、失败恢复、备份和回滚都会提升可靠性，但不会改变页面外观。</li>
+      <li><strong>本轮没有安排整站视觉改版。</strong><br />可见改动主要集中在矩阵任务详情、登录密码控件和文案页“生成视频”按钮。</li>
+    </ol>
+    <div class="callout">
+      <strong>直接证据：</strong>路由文件能检索到两条矩阵日更路径，但WorkspaceView、ContentLibraryView和通用组件中没有对应导航引用。这是用户无法发现功能的直接原因，不应再用“后端已经完成”代替前台可用性验收。
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="section-label">Current State</div>
+    <h2>六、现在真正可以看到什么</h2>
+    <table>
+      <thead><tr><th>位置</th><th>当前可见变化</th><th>仍需条件</th></tr></thead>
+      <tbody>
+        <tr><td>登录页</td><td>密码右侧显示/隐藏按钮</td><td>刷新到最新前端版本</td></tr>
+        <tr><td>文案对话页</td><td>底部真正“生成视频”按钮；快捷项为“生成分镜方案”</td><td>生成成片前需选择模型并确认报价</td></tr>
+        <tr><td>矩阵日更创建页</td><td>创建日更任务所需表单及状态</td><td>目前主要依靠直接路由访问；账号需有规则/身份数据</td></tr>
+        <tr><td>矩阵任务页</td><td>任务、内容包、版本树、引用、确认、改稿、转分镜</td><td>必须有合法任务ID及对应归属数据</td></tr>
+      </tbody>
+    </table>
+    <h3>当前遗留问题</h3>
+    <ul>
+      <li>TKT-AI-101及五个子任务仍在看板保持Review，虽然多项门禁已APPROVE且代码已经随RC1发布，管理状态尚未完全收口。</li>
+      <li>矩阵日更缺少工作台/内容库入口和任务列表。</li>
+      <li>正式账号尚无已验证的矩阵日更业务数据闭环。</li>
+      <li>真实视频成片涉及报价和付费模型，必须由用户在模型页确认；代理未替用户触发。</li>
+      <li>旧视频方案入口Ticket仍保留为Review历史，正确实现由TKT-AI-108/109完成。</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="section-label">Recommendation</div>
+    <h2>七、建议下一项任务</h2>
+    <p class="lead">建议建立独立的“矩阵日更正式可见性与账号验收”Ticket，只解决用户可发现、可进入、可看到数据的闭环，不再继续堆叠不可见后端功能。</p>
+    <div class="grid">
+      <div class="metric"><b>01</b><span>在工作台或内容库增加明确“矩阵日更”入口</span></div>
+      <div class="metric"><b>02</b><span>增加当前账号的日更任务列表和空状态引导</span></div>
+      <div class="metric"><b>03</b><span>为正式账号建立真实可追溯的规则模板、矩阵身份和首个测试任务</span></div>
+      <div class="metric"><b>04</b><span>由用户按“入口→任务→内容包→改稿→分镜”完整验收</span></div>
+    </div>
+    <div class="callout warning" style="margin-top:16px">
+      <strong>优先级建议：</strong>在上述可见性闭环完成前，不建议继续增加新的矩阵后端能力。否则研发投入仍会与用户对产品变化的感知脱节。
+    </div>
+    <h3 style="margin-top:20px">证据索引</h3>
+    <table class="evidence">
+      <thead><tr><th>证据</th><th>位置</th></tr></thead>
+      <tbody>
+        <tr><td>业务状态与目录锁</td><td><code>D:\商协会文档\Tickets.md</code></td></tr>
+        <tr><td>矩阵任务前端</td><td><code>frontend\src\views\content\MatrixDailyTaskView.vue</code></td></tr>
+        <tr><td>矩阵路由</td><td><code>frontend\src\router\index.ts</code></td></tr>
+        <tr><td>视频入口</td><td><code>frontend\src\views\content\TopicChatView.vue</code></td></tr>
+        <tr><td>最终RC1门</td><td><code>qa\RC1_READINESS_20260803.md</code></td></tr>
+        <tr><td>UI审计</td><td><code>design\TKT-AI-101-IMPLEMENTATION_AUDIT.md</code></td></tr>
+        <tr><td>正式站发布</td><td><code>deployments\TKT-AI-105\**</code>、<code>deployments\TKT-AI-109\**</code></td></tr>
+      </tbody>
+    </table>
+    <p class="footer-note">本报告只统计有源码、自动测试、UI验收或部署证据的成果；不把待命、口头进度、审批等待或“active”状态计算为交付。本报告不含密码、密钥、Token、Cookie、验证码、数据库口令或生产配置正文。</p>
+  </section>
+</body>
+</html>

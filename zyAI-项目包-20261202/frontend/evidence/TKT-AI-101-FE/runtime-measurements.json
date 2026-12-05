@@ -1,0 +1,29 @@
+{
+  "ticket_id": "TKT-AI-101-FE",
+  "captured_at": "2026-08-02T22:50:53+08:00",
+  "environment": {
+    "frontend": "Vite development server on 127.0.0.1:5173",
+    "backend": "FastAPI test environment on 127.0.0.1:8000",
+    "database": "one-time local SQLite test database: tkt_ai_101_fe_runtime_20260802_revise.db",
+    "sms_provider": "console",
+    "llm_provider": "mock",
+    "production_data_used": false,
+    "package_read_wiring_added": false
+  },
+  "create_page": [
+    {"viewport_width":375,"inner_width":375,"client_width":360,"scroll_width":360,"main_client_width":360,"main_scroll_width":360,"document_height":1856,"main_bottom":1856,"fixed_bottom_bars":0,"action_heights":[44,44],"cell_overflows":0,"cell_title_overflows":0,"selection_icon_widths":[20,20],"visible_text_complete":true,"body_obscured":false,"screenshot":"create-375.png"},
+    {"viewport_width":390,"inner_width":390,"client_width":375,"scroll_width":375,"main_client_width":375,"main_scroll_width":375,"document_height":1856,"main_bottom":1856,"fixed_bottom_bars":0,"action_heights":[44,44],"cell_overflows":0,"cell_title_overflows":0,"selection_icon_widths":[20,20],"visible_text_complete":true,"body_obscured":false,"screenshot":"create-390.png"},
+    {"viewport_width":428,"inner_width":428,"client_width":413,"scroll_width":413,"main_client_width":413,"main_scroll_width":413,"document_height":1856,"main_bottom":1856,"fixed_bottom_bars":0,"action_heights":[44,44],"cell_overflows":0,"cell_title_overflows":0,"selection_icon_widths":[20,20],"visible_text_complete":true,"body_obscured":false,"screenshot":"create-428.png"}
+  ],
+  "partial_task_page": [
+    {"viewport_width":375,"inner_width":375,"client_width":360,"scroll_width":360,"main_client_width":360,"main_scroll_width":360,"document_height":1856,"main_bottom":1856,"recovery_bottom":1033,"fixed_bottom_bars":0,"overflowing_descendants":0,"recovery_action_heights":[44,44],"text_block_overflows":0,"visible_text_complete":true,"body_obscured":false,"screenshot":"task-partial-375.png"},
+    {"viewport_width":390,"inner_width":390,"client_width":375,"scroll_width":375,"main_client_width":375,"main_scroll_width":375,"document_height":1856,"main_bottom":1856,"recovery_bottom":994,"fixed_bottom_bars":0,"overflowing_descendants":0,"recovery_action_heights":[44,44],"text_block_overflows":0,"visible_text_complete":true,"body_obscured":false,"screenshot":"task-partial-390.png"},
+    {"viewport_width":428,"inner_width":428,"client_width":413,"scroll_width":413,"main_client_width":413,"main_scroll_width":413,"document_height":1856,"main_bottom":1856,"recovery_bottom":964,"fixed_bottom_bars":0,"overflowing_descendants":0,"recovery_action_heights":[44,44],"text_block_overflows":0,"visible_text_complete":true,"body_obscured":false,"screenshot":"task-partial-428.png"}
+  ],
+  "conclusion": {
+    "page_scroll_width_lte_client_width": true,
+    "visible_text_complete": true,
+    "body_obscured_by_fixed_bottom_bar": false,
+    "recovery_actions_at_least_44px": true
+  }
+}

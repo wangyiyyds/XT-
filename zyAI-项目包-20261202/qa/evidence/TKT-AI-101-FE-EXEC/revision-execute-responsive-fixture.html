@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA-FE-REVISION-EXEC-001 响应式隔离证据</title>
+  <style>
+    :root { color-scheme: light; --brand: #8d4f35; --soft: #fff5ef; --line: #eadbd2; --muted: #765f54; --warning: #9a5b00; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; margin: 0; overflow-x: visible; }
+    body { background: #f7f4f2; color: #2c211d; font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { display: grid; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; padding: 14px; }
+    main > *, section > *, .row > *, .tree-row > * { min-width: 0; }
+    h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+    h1 { font-size: 19px; }
+    h2 { font-size: 15px; }
+    h3 { font-size: 13px; }
+    .eyebrow { color: var(--brand); font-size: 12px; font-weight: 700; }
+    .surface { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .row, .tree-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; width: 100%; }
+    .tree { display: grid; gap: 8px; }
+    .tree-row { min-height: 58px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+    .tree-row.child { width: calc(100% - 12px); margin-left: 12px; border-left: 3px solid var(--brand); }
+    .tree-row.selected { background: var(--soft); border-color: var(--brand); }
+    .tree-row span { min-width: 0; overflow-wrap: anywhere; }
+    .tree-row span:last-child { text-align: right; }
+    small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+    label { display: grid; gap: 6px; font-weight: 650; }
+    select, textarea, button { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 9px; font: inherit; }
+    select, textarea { padding: 10px; background: white; color: inherit; }
+    textarea { min-height: 112px; resize: vertical; overflow-wrap: anywhere; word-break: break-word; }
+    button { padding: 9px 12px; background: var(--brand); color: white; font-weight: 700; }
+    button.secondary { background: white; color: var(--brand); }
+    .notice { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: var(--soft); }
+    .notice.warning { color: var(--warning); background: #fff8e6; }
+    .notice.success { color: #17613a; background: #ebf8f0; }
+    .spinner { display: inline-block; width: 15px; height: 15px; margin-right: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; }
+    .boundary { color: var(--muted); font-size: 12px; text-align: center; }
+    .long-token { overflow-wrap: anywhere; word-break: break-word; }
+    @media (max-width: 389px) { .row { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main data-qa-page="revision-execute-responsive">
+    <header class="surface">
+      <p class="eyebrow">QA 隔离响应式证据 · 非生产</p>
+      <h1>矩阵日更任务 #7 · 改稿执行</h1>
+      <p>同一页面同时展示 loading、成功、未知结果、失败恢复与版本树选中状态。</p>
+    </header>
+
+    <section class="surface" data-state="version-tree-selected">
+      <div class="row"><h2>账号版本树 · 代理 A</h2><small>只读父子链</small></div>
+      <div class="tree">
+        <div class="tree-row"><span><strong>父链起点 · 包 #11</strong><small>parent_package_id —</small></span><span>confirmed<small>original</small></span></div>
+        <div class="tree-row child selected"><span><strong>子版本 v2 · 包 #12</strong><small>parent_package_id #11</small></span><span>ready_for_review<small>rewrite · refresh</small></span></div>
+      </div>
+    </section>
+
+    <section class="surface" data-state="long-instruction">
+      <h2>类型化改稿预检已通过</h2>
+      <label>改稿类型<select><option>refresh · 按新证据刷新</option></select></label>
+      <label>长指令<textarea readonly>请根据新增的真实引用重新组织开头并保持所有高风险主张可追溯；不得使用客户端提供的身份、正文、引用、合规、发布或计费事实。长连续片段：https://qa.invalid/revision/ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/必须在375px内完整换行且正文不能被任何底栏遮挡。</textarea></label>
+      <button type="button">生成新版本</button>
+      <p class="boundary">执行后由服务端创建真实子版本；不会覆盖原稿，本操作不是发布。</p>
+    </section>
+
+    <section class="surface" data-state="loading">
+      <h2>执行中</h2>
+      <button type="button" aria-busy="true" disabled><span class="spinner"></span>正在生成新版本</button>
+      <p role="status" aria-live="polite">正在生成新版本，请勿重复提交。</p>
+      <p>pending 阶段按钮保留在 DOM 中但禁用，版本树仍只有父包，不乐观拼接子包。</p>
+    </section>
+
+    <section class="surface" data-state="success">
+      <div class="notice success"><h3>服务端已返回新版本</h3><p>子包 #12 已由重新读取的版本树确认并选中；原稿未被覆盖，本操作不是发布。</p></div>
+    </section>
+
+    <section class="surface" data-state="unknown">
+      <div class="notice warning">
+        <h3>网络结果未知</h3>
+        <p class="long-token">父包、完整长指令与同一 Idempotency-Key 均保留；不推断是否创建。</p>
+        <button class="secondary" type="button">使用同一请求键重试</button>
+      </div>
+    </section>
+
+    <section class="surface" data-state="failure-recovery">
+      <div class="notice warning"><h3>父内容包状态已变化</h3><p>409 不显示成功；重新读取后再预检。</p><button class="secondary" type="button">重新读取</button></div>
+      <div class="notice warning"><h3>请修正改稿指令</h3><p>422 可修正输入，不复用已经变化的意图。</p><button class="secondary" type="button">修正并重新预检</button></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--zy-color-bg);
+  color: var(--zy-color-ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--zy-color-bg);
+  color: var(--zy-color-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--zy-color-info);
+}
+
+:focus-visible {
+  outline: 2px solid var(--zy-color-brand);
+  outline-offset: 2px;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 16px var(--zy-space-page)
+    calc(var(--zy-tabbar-height) + env(safe-area-inset-bottom) + 24px);
+}
+
+.page--detail {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.page-title {
+  margin: 0;
+  color: var(--zy-color-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--zy-color-ink);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 26px;
+}
+
+.caption {
+  color: var(--zy-color-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.surface {
+  border: 1px solid var(--zy-color-line);
+  border-radius: var(--zy-radius-md);
+  background: var(--zy-color-surface);
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+}
+
+.button-row > * {
+  flex: 1;
+}
+
+.mode-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--zy-radius-sm);
+  background: var(--zy-color-warning-soft);
+  color: #754409;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.mode-notice .van-icon {
+  margin-top: 1px;
+  font-size: 16px;
+}
+
+.van-button {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.van-cell {
+  color: var(--zy-color-text);
+}
+
+.van-field__label {
+  color: var(--zy-color-ink);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

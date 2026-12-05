@@ -1,0 +1,105 @@
+{
+  "source": "isolated production build CSS deterministic-error fixture; no backend/auth/database",
+  "buildDir": "C:/Users/Administrator/AppData/Local/Temp/zhiying-fe-script-handoff-r1-adf5340f38ff4e5ab9259a85385a0e77",
+  "measurements": [
+    {
+      "body": {
+        "clientWidth": 375,
+        "scrollWidth": 375
+      },
+      "document": {
+        "clientHeight": 900,
+        "clientWidth": 375,
+        "scrollHeight": 900,
+        "scrollWidth": 375
+      },
+      "errorCode": "HTTP 404",
+      "fixed": [],
+      "height": 900,
+      "mainPostButtonCount": 0,
+      "outside": [],
+      "passed": true,
+      "reload": {
+        "bottom": 296.0833435058594,
+        "height": 44,
+        "left": 47.333335876464844,
+        "right": 328.0000228881836,
+        "text": "重新读取",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 343,
+        "scrollWidth": 343
+      },
+      "state": "404",
+      "totalButtonCount": 1,
+      "width": 375
+    },
+    {
+      "body": {
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "document": {
+        "clientHeight": 900,
+        "clientWidth": 390,
+        "scrollHeight": 900,
+        "scrollWidth": 390
+      },
+      "errorCode": "HTTP 409",
+      "fixed": [],
+      "height": 900,
+      "mainPostButtonCount": 0,
+      "outside": [],
+      "passed": true,
+      "reload": {
+        "bottom": 317.78125,
+        "height": 44,
+        "left": 47.333335876464844,
+        "right": 342.6666793823242,
+        "text": "重新读取",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 358,
+        "scrollWidth": 358
+      },
+      "state": "409",
+      "totalButtonCount": 1,
+      "width": 390
+    },
+    {
+      "body": {
+        "clientWidth": 428,
+        "scrollWidth": 428
+      },
+      "document": {
+        "clientHeight": 900,
+        "clientWidth": 428,
+        "scrollHeight": 900,
+        "scrollWidth": 428
+      },
+      "errorCode": "HTTP 422",
+      "fixed": [],
+      "height": 900,
+      "mainPostButtonCount": 0,
+      "outside": [],
+      "passed": true,
+      "reload": {
+        "bottom": 298.5833435058594,
+        "height": 44,
+        "left": 47.333335876464844,
+        "right": 380.6666793823242,
+        "text": "重新读取",
+        "visible": true
+      },
+      "root": {
+        "clientWidth": 396,
+        "scrollWidth": 396
+      },
+      "state": "422",
+      "totalButtonCount": 1,
+      "width": 428
+    }
+  ]
+}

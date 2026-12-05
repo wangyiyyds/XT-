@@ -1,0 +1,51 @@
+{
+  "ticket_id": "TKT-AI-104-FE",
+  "revision_ticket_id": "TKT-AI-104-FE-R1",
+  "candidate_kind": "isolated_local_static_frontend",
+  "built_at": "2026-08-03T22:34:17.3361524+08:00",
+  "source_root": "ai-content-marketing-platform/frontend",
+  "output_root": "ai-content-marketing-platform/local-test/TKT-AI-104/frontend/dist",
+  "build_command": "node .\\node_modules\\vite\\bin\\vite.js build --outDir D:\\商协会文档\\ai-content-marketing-platform\\local-test\\TKT-AI-104\\frontend\\dist --emptyOutDir",
+  "build_environment": {
+    "node": "v24.14.0",
+    "vite": "5.4.21",
+    "VITE_API_BASE_URL": "http://127.0.0.1:8000/api/v1",
+    "VITE_BASE_PATH": "/"
+  },
+  "build_result": {
+    "status": "passed",
+    "transformed_modules": 998,
+    "output_files": 60,
+    "output_bytes": 1288219,
+    "dist_manifest_sha256": "C4AC4ABE4A3C0250078937C549DF1C95DFE8202A1EB950D42A81FDA2573DADAF"
+  },
+  "source_integrity": {
+    "files": 52,
+    "before_manifest_sha256": "8A51BD075B290FE066442A7C893452C5D5B93C60E9A5E5A2FA8971A296163CE2",
+    "after_manifest_sha256": "8A51BD075B290FE066442A7C893452C5D5B93C60E9A5E5A2FA8971A296163CE2",
+    "drift_detected": false
+  },
+  "revision_verification": {
+    "specialized_test": "passed",
+    "typecheck": "passed",
+    "login_view_sha256": "D4A136FDE53E078210B2D39F68A9E6358CC4FDE5506B18F3F7C6E569D464E728",
+    "specialized_test_sha256": "1159A0DF55EC2B1BC173DD6638FC33C8933FCD0CC796B2BA7C058E5CC0D35222"
+  },
+  "responsive_evidence": {
+    "measurements_sha256": "2D4FAEE8E4BEA0A4BCA135E6C679B004BC06CC9C4CFE5A22157292CA7E858A4B",
+    "frontend_375_png_sha256": "516106977CB057DB3565976F5FC4A83DB9963BBB5BA712F242B77EE1EB2FE7DC",
+    "frontend_390_png_sha256": "CF51BBD948A827690B63C0F13958FDF3A89030643EFABE6400AD0C414D25B8C2",
+    "frontend_428_png_sha256": "99429F2CFCBB36E4E73C3AC3242F43D130230CFA4F603B5268909C0F68218D9A"
+  },
+  "integration_status": {
+    "static_candidate_and_public_routes": "verified_locally",
+    "backend_health": "not_tested",
+    "authentication": "not_tested",
+    "database": "not_connected",
+    "real_accounts": "not_used",
+    "a_b_isolation": "not_tested",
+    "business_api_flows": "not_tested",
+    "models_billing_platforms": "not_connected",
+    "deployment_or_publication": "not_performed"
+  }
+}

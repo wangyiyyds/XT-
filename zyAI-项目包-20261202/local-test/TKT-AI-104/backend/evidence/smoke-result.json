@@ -1,0 +1,13 @@
+﻿{
+    "ticket":  "TKT-AI-104-BE",
+    "tested_at_utc":  "2026-08-03T12:41:40.9317104Z",
+    "base_url":  "http://127.0.0.1:18081",
+    "database":  ".local/tkt-ai-104.db",
+    "health_status":  200,
+    "openapi_status":  200,
+    "script_handoff_route_present":  true,
+    "unauthenticated_topics_status":  401,
+    "listener_closed_after_test":  true,
+    "passed":  true,
+    "failure":  null
+}

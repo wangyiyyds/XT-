@@ -1,0 +1,46 @@
+services:
+  postgres:
+    cpus: 0.50
+    mem_limit: 512m
+    logging: &bounded-logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  redis:
+    cpus: 0.25
+    mem_limit: 256m
+    logging: *bounded-logging
+
+  backend:
+    build:
+      args: &frontend-build-args
+        VITE_BASE_PATH: /
+        VITE_API_BASE_URL: /api/v1
+    cpus: 0.75
+    mem_limit: 768m
+    logging: *bounded-logging
+
+  worker:
+    build:
+      args: *frontend-build-args
+    cpus: 1.00
+    mem_limit: 1024m
+    command:
+      [
+        "celery",
+        "-A",
+        "app.celery_app:celery_app",
+        "worker",
+        "--loglevel=INFO",
+        "--concurrency=1",
+      ]
+    logging: *bounded-logging
+
+  beat:
+    build:
+      args: *frontend-build-args
+    cpus: 0.25
+    mem_limit: 256m
+    logging: *bounded-logging

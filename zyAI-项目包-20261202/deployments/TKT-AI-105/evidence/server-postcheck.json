@@ -1,0 +1,46 @@
+{
+  "ticket_id": "TKT-AI-105",
+  "decision": "APPROVE",
+  "target": {
+    "public_ip": "39.97.255.232",
+    "hostname": "iZ2ze7j78cztapjxez341xZ",
+    "application_path": "/opt/zhiying-ai/app",
+    "backup_path": "/opt/zhiying-ai/backups/TKT-AI-105-20260804-014702"
+  },
+  "deployment": {
+    "compose_project": "zhiying_ai",
+    "running_target_containers": 5,
+    "running_all_containers": 5,
+    "backend_health": "healthy",
+    "restart_count_total": 0,
+    "alembic_before": "4a7d6e3c921b (head)",
+    "alembic_after": "8f2c1a9d4b7e (head)",
+    "rollback_triggered": false
+  },
+  "isolation": {
+    "listener_count_before": 46,
+    "listener_count_after": 46,
+    "normalized_listener_sha256_before": "a36342fd09e6f9d2ea7165905276b0315fb35eb4fd79c394df0932d1271fa2d7",
+    "normalized_listener_sha256_after": "a36342fd09e6f9d2ea7165905276b0315fb35eb4fd79c394df0932d1271fa2d7",
+    "other_running_docker_containers": 0
+  },
+  "smoke": {
+    "loopback_home_http": 200,
+    "loopback_health_http": 200,
+    "loopback_docs_http": 200,
+    "public_home_http": 200,
+    "public_health_http": 200,
+    "public_docs_http": 200,
+    "loopback_auth_me_http": 401,
+    "public_auth_me_http": 401,
+    "critical_log_matches": 0,
+    "chrome_login_page_rendered": true
+  },
+  "prohibited_actions": {
+    "nginx_dns_firewall_changed": false,
+    "other_site_or_container_changed": false,
+    "mysql_changed": false,
+    "paid_model_or_real_platform_called": false,
+    "production_secret_content_recorded": false
+  }
+}

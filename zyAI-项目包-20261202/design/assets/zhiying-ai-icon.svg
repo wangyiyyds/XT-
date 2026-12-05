@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#087d77"/>
+  <path d="M40 38h120v124H40z" fill="none"/>
+  <text
+    x="100"
+    y="129"
+    fill="#ffffff"
+    font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"
+    font-size="92"
+    font-weight="700"
+    text-anchor="middle"
+  >智</text>
+</svg>

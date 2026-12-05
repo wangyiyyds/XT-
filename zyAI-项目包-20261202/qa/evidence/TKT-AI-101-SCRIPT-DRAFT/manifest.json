@@ -1,0 +1,73 @@
+{
+  "ticket_id": "TKT-AI-101-QA / QA-SCRIPT-DRAFT-R1",
+  "date": "2026-08-03",
+  "decision": "APPROVE",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.10",
+    "pytest": "8.3.5",
+    "ruff": "0.9.10"
+  },
+  "frozen_sha256": {
+    "backend/app/schemas.py": "D6E5A2B944DE6A8FF49F846E7D85301BB948797BED43342E51E6288C71C81CB8",
+    "backend/app/services/content_daily_tasks.py": "47C446867F890DB70642C8F493B588513317FB3A1FF9CC91AE2502F0469F9967",
+    "backend/app/api/routes/content_marketing.py": "E6AC500BCED1777330E6F239D5D4F7BC26E654D411583D50CF5B0FDC168E77C4",
+    "backend/tests/test_content_daily_tasks.py": "3F1E86C20AC12D7805E76F92D25E2211F883F9F1DBCAD13712CC93287C06BD01",
+    "backend/app/services/matrix_script_draft_handoff.py": "0D19D10E06B8723C141DBEB96C47779028C0F3ED9BBA5080992CFCB1D20012E8",
+    "backend/tests/test_matrix_script_draft_handoff.py": "6E72AF598275EBF20B989943AD977B5D3A06FE8340BAF178F146FEAD3BCC4CDB"
+  },
+  "independent_entry": {
+    "path": "qa/test_script_draft_handoff_gate.py",
+    "sha256": "BC0C19B32738AAF12A9CC3638A20F4D03A4763B308BE3457365EC307A2AED171",
+    "result": "2 resolved nodes passed; 7 remaining nodes passed",
+    "exit_code": 0
+  },
+  "isolated_runtime": {
+    "root": "C:/Users/Administrator/AppData/Local/Temp/zhiying-qa-script-draft-r1-20260803-r2",
+    "files": 190,
+    "bytes": 3684756,
+    "database": "C:/Users/Administrator/AppData/Local/Temp/zhiying-qa-script-draft-r1-20260803-r2/backend/.local/test.db",
+    "database_bytes": 651264,
+    "database_sha256": "E4C362C0A3C81C7BEA421B311519D441A48BACC37220837357CB69C91F5B64A4",
+    "default_backend_database_accessed": false
+  },
+  "commands": [
+    {
+      "gate": "resolved_reverse_package_and_topic_owner",
+      "result": "2 passed, 37 warnings in 4.85s",
+      "exit_code": 0
+    },
+    {
+      "gate": "remaining_independent_nodes",
+      "result": "7 passed, 85 warnings in 8.50s",
+      "exit_code": 0
+    },
+    {
+      "gate": "owner_script_draft",
+      "result": "33 passed, 49 deselected, 167 warnings in 17.03s",
+      "exit_code": 0
+    }
+  ],
+  "resolved_failures": [
+    {
+      "case": "cross-agent reverse package link",
+      "expected": "409 and zero row changes",
+      "actual": "409 fail-closed",
+      "row_deltas": {}
+    },
+    {
+      "case": "topic ownership corruption",
+      "expected": "409 and zero row changes",
+      "actual": "409 fail-closed",
+      "row_deltas": {}
+    }
+  ],
+  "external_boundaries": {
+    "video_tasks_created": 0,
+    "model_or_provider_called": false,
+    "queue_called": false,
+    "billing_called": false,
+    "deployment_or_publish_called": false,
+    "production_or_postgresql_used": false
+  }
+}

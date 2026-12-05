@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-FE",
+  "status": "Review",
+  "artifacts": [
+    {
+      "path": "BUILD_INFO.json",
+      "sha256": "4C8FEC8CA05BA5105D2BBA9F7B8D6C0BF155BA8A54DE323C7962B65F511FD33E"
+    },
+    {
+      "path": "dist/index.html",
+      "sha256": "373BB2BB0FCEE36097CBA48EA628C55DEA48F1ED4D8A2BF290AE7D43C55F1E6F"
+    },
+    {
+      "path": "evidence/frontend-responsive-measurements.json",
+      "sha256": "2D4FAEE8E4BEA0A4BCA135E6C679B004BC06CC9C4CFE5A22157292CA7E858A4B"
+    }
+  ],
+  "sources": [
+    {
+      "path": "frontend/src/views/auth/LoginView.vue",
+      "sha256": "D4A136FDE53E078210B2D39F68A9E6358CC4FDE5506B18F3F7C6E569D464E728"
+    },
+    {
+      "path": "frontend/scripts/test-login-password-toggle.mjs",
+      "sha256": "1159A0DF55EC2B1BC173DD6638FC33C8933FCD0CC796B2BA7C058E5CC0D35222"
+    }
+  ]
+}

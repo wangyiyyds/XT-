@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-UI",
+  "decision": "REVISE",
+  "measured_at": "2026-08-03T21:39:46.4136739+08:00",
+  "candidate": {
+    "url": "http://127.0.0.1:4173/auth/login",
+    "frontend_manifest_sha256": "4DEB41D54E4AFAC3552AA034BEB12740AF7C196F45C4CB6DC028F774EA059A32",
+    "frontend_measurements_sha256": "4FA92498273AE0EC227EC3242F799B244ADA5475B06526905BD588BEDDF8456A",
+    "source_login_view_sha256": "4F079CF40BF0DF0C983370B1FDE2DF17E37514B5A06492DED3D628EA720E3044"
+  },
+  "environment": {
+    "browser": "Codex in-app Browser",
+    "viewport_height": 900,
+    "backend_started": false,
+    "form_submitted": false,
+    "real_accounts_used": false,
+    "database_connected": false,
+    "external_model_platform_or_publish_used": false
+  },
+  "widths": {
+    "375": {
+      "document_client_width": 375,
+      "document_scroll_width": 375,
+      "body_scroll_width": 375,
+      "outside_elements": 0,
+      "fixed_obstructions": 0,
+      "primary_button": {
+        "width": 310,
+        "height": 44,
+        "disabled": true
+      },
+      "password_visibility_action": {
+        "width": 34,
+        "height": 24,
+        "role": null,
+        "aria_label": null,
+        "tabindex": null
+      },
+      "screenshot": {
+        "path": "evidence/ui-login-375.png",
+        "sha256": "0311353F32A5D4863F08B952E1EEBE4007E2B83BEB6EFC3038978A01D52E8521"
+      }
+    },
+    "390": {
+      "document_client_width": 390,
+      "document_scroll_width": 390,
+      "body_scroll_width": 390,
+      "outside_elements": 0,
+      "fixed_obstructions": 0,
+      "primary_button": {
+        "width": 324.66668701171875,
+        "height": 44,
+        "disabled": true
+      },
+      "password_visibility_action": {
+        "width": 34,
+        "height": 24,
+        "role": null,
+        "aria_label": null,
+        "tabindex": null
+      },
+      "screenshot": {
+        "path": "evidence/ui-login-390.png",
+        "sha256": "D4FE0CB12DE049A0D2ED3A711E1849C53F1BA22AB74037B14CCA33176F43C10A"
+      }
+    },
+    "428": {
+      "document_client_width": 428,
+      "document_scroll_width": 428,
+      "body_scroll_width": 428,
+      "outside_elements": 0,
+      "fixed_obstructions": 0,
+      "primary_button": {
+        "width": 354.66668701171875,
+        "height": 44,
+        "disabled": true
+      },
+      "password_visibility_action": {
+        "width": 34,
+        "height": 24,
+        "role": null,
+        "aria_label": null,
+        "tabindex": null
+      },
+      "screenshot": {
+        "path": "evidence/ui-login-428.png",
+        "sha256": "9C8543DE559579C9F7808A51EF5BE36F6B68340EE4B354073B2DDCB9C724A1F9"
+      }
+    }
+  },
+  "result": {
+    "all_no_horizontal_overflow": true,
+    "all_no_outside_elements": true,
+    "all_no_fixed_obstruction": true,
+    "all_primary_buttons_at_least_44px": true,
+    "all_password_visibility_actions_at_least_44px": false,
+    "password_visibility_action_semantic_control": false,
+    "password_visibility_action_accessible_name_present": false
+  },
+  "evidence_boundary": "Loading and failure copy were checked in the frozen LoginView source only. No backend, authentication, database, real account, model, billing, platform, deployment, upload, or publication path was exercised."
+}

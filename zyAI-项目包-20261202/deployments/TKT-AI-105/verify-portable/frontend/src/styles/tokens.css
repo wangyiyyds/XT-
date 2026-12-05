@@ -1,0 +1,42 @@
+:root {
+  --zy-color-brand: #087d77;
+  --zy-color-brand-press: #066a65;
+  --zy-color-brand-soft: #e5f3f1;
+  --zy-color-ink: #102638;
+  --zy-color-text: #334b5d;
+  --zy-color-muted: #667b8a;
+  --zy-color-placeholder: #7b8e9b;
+  --zy-color-bg: #f3f6f8;
+  --zy-color-surface: #ffffff;
+  --zy-color-surface-2: #eaf0f3;
+  --zy-color-line: #d8e2e7;
+  --zy-color-success: #217653;
+  --zy-color-success-soft: #e8f4ee;
+  --zy-color-warning: #a65f08;
+  --zy-color-warning-soft: #fff2de;
+  --zy-color-danger: #c53f47;
+  --zy-color-danger-soft: #fcebed;
+  --zy-color-info: #2c65a7;
+  --zy-color-scrim: rgba(16, 38, 56, 0.48);
+  --zy-radius-xs: 6px;
+  --zy-radius-sm: 10px;
+  --zy-radius-md: 14px;
+  --zy-radius-lg: 18px;
+  --zy-space-page: 16px;
+  --zy-tabbar-height: 58px;
+  --van-primary-color: var(--zy-color-brand);
+  --van-background: var(--zy-color-bg);
+  --van-background-2: var(--zy-color-surface);
+  --van-text-color: var(--zy-color-ink);
+  --van-text-color-2: var(--zy-color-muted);
+  --van-border-color: var(--zy-color-line);
+  --van-radius-md: var(--zy-radius-sm);
+  --van-button-primary-background: var(--zy-color-brand);
+  --van-button-primary-border-color: var(--zy-color-brand);
+}
+
+@media (min-width: 414px) {
+  :root {
+    --zy-space-page: 20px;
+  }
+}

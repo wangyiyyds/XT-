@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FE package version tree responsive QA fixture</title>
+  <link rel="stylesheet" href="build-test-fe-version-tree-20260803/assets/index-He0Nb6k5.css">
+  <link rel="stylesheet" href="build-test-fe-version-tree-20260803/assets/MatrixDailyTaskView-OLYp1ZIP.css">
+  <style>
+    :root {
+      --zy-color-brand: #315efb;
+      --zy-color-brand-soft: #eef2ff;
+      --zy-color-line: #d9dee8;
+      --zy-color-surface: #fff;
+      --zy-color-surface-2: #f5f7fb;
+      --zy-color-text: #253047;
+      --zy-color-ink: #172033;
+      --zy-color-muted: #667085;
+      --zy-color-warning: #b54708;
+      --zy-radius-sm: 10px;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; margin: 0; background: #eef2f7; color: var(--zy-color-text); font-family: Arial, sans-serif; }
+    .page { width: 100%; min-width: 0; padding: 16px; }
+    .surface { background: var(--zy-color-surface); border-radius: 12px; }
+    .qa-notice { min-width: 0; padding: 12px; border-radius: 10px; background: #fff7ed; overflow-wrap: anywhere; }
+    .qa-notice strong, .qa-notice small { display: block; }
+    .qa-actions { display: grid; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <main class="page page--detail task-page" data-v-30f2d2d9>
+    <section class="recovery surface" data-v-30f2d2d9 data-state="partial">
+      <h2 data-v-30f2d2d9>部分结果</h2>
+      <p data-v-30f2d2d9>已完成账号保留真实版本树；未完成账号不推断，弱网恢复后可安全重试。</p>
+      <div class="qa-actions"><button class="van-button van-button--primary van-button--normal" data-action="retry">重试未完成步骤</button></div>
+    </section>
+
+    <section class="packages surface" data-v-30f2d2d9>
+      <header data-v-30f2d2d9>
+        <div><h2 data-v-30f2d2d9>内容包版本树</h2><small data-v-30f2d2d9>只展示服务端返回的账号、父链和状态</small></div>
+        <button class="van-button van-button--default van-button--small" data-action="refresh">刷新</button>
+      </header>
+      <div class="package-version-browser" data-v-30f2d2d9>
+        <div class="qa-notice" data-state="weak">
+          <strong>网络不稳定</strong>
+          <small>已保留最近一次账号版本树，可恢复后重试。ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</small>
+        </div>
+        <p class="package-partial-note" data-v-30f2d2d9>部分任务：仅展示服务端已返回的账号和版本，未完成目标不作推断。</p>
+        <label class="package-account-select" data-v-30f2d2d9>
+          <span>账号版本树 · 4 个已返回账号</span>
+          <select data-control="account" data-v-30f2d2d9>
+            <option>账号A的超长名称用于验证移动端完整换行 · 身份版本 #11</option>
+            <option>账号B · 身份版本 #12</option>
+            <option>账号C · 身份版本 #13</option>
+            <option>账号D · 身份版本 #14</option>
+          </select>
+        </label>
+        <div class="package-version-tree" role="list" aria-label="账号A的只读内容包版本树" data-v-30f2d2d9>
+          <header data-v-30f2d2d9>
+            <div><strong>账号A的超长名称用于验证移动端完整换行</strong><small data-v-30f2d2d9>目标 4 · 身份版本 #11 · 平台 wechat</small></div>
+            <span>2 个版本</span>
+          </header>
+          <button class="package-row selected" role="listitem" data-v-30f2d2d9 data-version-row>
+            <span data-v-30f2d2d9><strong>父链起点 · 包 #101</strong><small data-v-30f2d2d9>parent_package_id —</small></span>
+            <span data-v-30f2d2d9><b data-v-30f2d2d9>confirmed</b><small data-v-30f2d2d9>original · 无改稿类型</small></span>
+          </button>
+          <button class="package-row child" role="listitem" data-v-30f2d2d9 data-version-row>
+            <span data-v-30f2d2d9><strong>子版本 v2 · 包 #111</strong><small data-v-30f2d2d9>parent_package_id #101</small></span>
+            <span data-v-30f2d2d9><b data-v-30f2d2d9>compliance_blocked</b><small data-v-30f2d2d9>rewrite · refresh</small></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

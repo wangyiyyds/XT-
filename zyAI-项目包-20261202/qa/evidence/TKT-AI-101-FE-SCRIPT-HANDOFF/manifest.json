@@ -1,0 +1,62 @@
+{
+  "ticket_id": "TKT-AI-101-QA / QA-FE-SCRIPT-HANDOFF-R1",
+  "conclusion": "APPROVE",
+  "recorded_at": "2026-08-03T16:54:34+08:00",
+  "environment": {
+    "os": "Windows",
+    "node": "v24.14.0",
+    "pnpm": "11.17.0",
+    "vite": "5.4.21"
+  },
+  "frozen_inputs": {
+    "frontend/src/types/contentMarketing.ts": "B3BC182984136D97DAA88F254E41134AE18057D0859E7E148A7E29FDD9B80442",
+    "frontend/src/api/contentMarketing.ts": "69FF186B47208C80B781C8AD74044F0842FB40BEBDAFE303D789DD994241C488",
+    "frontend/src/views/content/MatrixDailyTaskView.vue": "F016353DDD6F78754491C8C678B8F407DF0DBA8E2E66E404111F0651CAECDA26",
+    "frontend/scripts/test-script-draft-handoff.mjs": "3B336DE62F506BD1D4D13F0A10A6E910B3352551E8E1AE74560D0DA807DF1936",
+    "frontend/package.json": "6795CF1EF821A5E3DB5912B359D8AF6C84EF4BEF2543514DE75A12060B43C58A",
+    "frontend/pnpm-lock.yaml": "1D30498EC1DDB7B060B18969125272262C5245202927903B1DE71AF06798E89C",
+    "frontend/src/router/index.ts": "1A2CFC48F704C096D5EB84FD7EA24A9E88AC541D0F9B1F52E942F7EEBB147FD7"
+  },
+  "qa_entry": {
+    "path": "qa/test_fe_script_handoff_gate.mjs",
+    "sha256": "7E0C5F79132124D5A2CDA749FEB5300096458C8DB4BED9E0CFEFB730A35F62FE",
+    "result": "70 passed",
+    "exit_code": 0
+  },
+  "regressions": [
+    { "entry": "frontend/scripts/test-script-draft-handoff.mjs", "result": "88 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-idempotency-intent.mjs", "result": "32 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-package-revision-execute.mjs", "result": "42 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-package-confirm.mjs", "result": "30 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-revision-preflight.mjs", "result": "26 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-package-read.mjs", "result": "19 passed", "exit_code": 0 },
+    { "entry": "frontend/scripts/test-package-version-tree.mjs", "result": "15 passed", "exit_code": 0 }
+  ],
+  "quality_gates": {
+    "typecheck": { "result": "passed", "exit_code": 0 },
+    "production_build": {
+      "result": "998 modules transformed",
+      "exit_code": 0,
+      "output": "C:/Users/ADMINI~1/AppData/Local/Temp/zhiying-qa-fe-script-handoff-r1-build-005e7e9c2af54c178afa2641b1bc8732",
+      "files": 60,
+      "bytes": 1287831
+    }
+  },
+  "responsive_evidence": {
+    "attribution": "Project-manager-verified R1 evidence; QA independently checked hashes, JSON contents, and all three screenshots, but did not claim a fresh browser run.",
+    "fixture": { "path": "pm-verified-r1-responsive-fixture.html", "sha256": "8447FFA6CC7E282D2241A48D159C7E5A8B26B02DEDCB83A545A857A391075254" },
+    "measurements": { "path": "pm-verified-r1-responsive-measurements.json", "sha256": "981CBE137AEC340117911A3F4561105A573D10A3488BFF27BD21BE2DC3EDF85C" },
+    "screenshots": [
+      { "width": 375, "state": 404, "path": "pm-verified-r1-375-404.png", "sha256": "1D7D5FDA67D296692F2CF6EC587F6E9E94FEFF383AA321D89DED972E58C9292C" },
+      { "width": 390, "state": 409, "path": "pm-verified-r1-390-409.png", "sha256": "14BFA2AE5659B0F53C4439BE81711C1F12A086773577E97C28562B6590E60B36" },
+      { "width": 428, "state": 422, "path": "pm-verified-r1-428-422.png", "sha256": "301680F70AAA1DE4A58BA8F46B4CF13C7A1BACF693EE2E078BC84C13E7545BC4" }
+    ],
+    "summary": "All widths have scrollWidth == clientWidth, no outside nodes or fixed overlays, zero main POST buttons, one 44px reload button, and complete visible error copy."
+  },
+  "isolation": {
+    "backend_or_authenticated_api_used": false,
+    "default_test_db_touched": false,
+    "production_or_provider_used": false,
+    "deployment_or_publish_used": false
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Script handoff deterministic error evidence</title>
+    <link rel="stylesheet" href="/assets/index-He0Nb6k5.css" />
+    <link rel="stylesheet" href="/assets/MatrixDailyTaskView-CVk93tLJ.css" />
+    <style>
+      html, body { margin: 0; background: #f5f7fb; }
+      body { box-sizing: border-box; padding: 16px; }
+      #evidence-root { width: 100%; max-width: 720px; min-width: 0; margin: 0 auto; }
+      .evidence-card { box-sizing: border-box; min-width: 0; padding: 16px; border: 1px solid #e7e9ef; border-radius: 12px; background: #fff; }
+      .error-notice { display: grid; gap: 10px; min-width: 0; padding: 14px; border: 1px solid #f2c94c; border-radius: 10px; background: #fffaf0; }
+      .error-notice h4, .error-notice p { margin: 0; overflow-wrap: anywhere; }
+      .error-code { color: #667085; font-size: 12px; }
+      .van-button { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <main id="evidence-root" data-v-d3ab0743>
+      <section class="evidence-card">
+        <div class="script-handoff" data-v-d3ab0743>
+          <h3 data-v-d3ab0743>内容包转分镜</h3>
+          <p class="script-handoff-boundary" data-v-d3ab0743>确定性失败后主 POST 操作已关闭，仅可重新读取服务端详情。</p>
+          <article class="error-notice script-handoff-retry" data-v-d3ab0743>
+            <span id="error-code" class="error-code"></span>
+            <h4 id="error-title"></h4>
+            <p id="error-description"></p>
+            <button id="handoff-reload" class="van-button van-button--default van-button--normal" type="button">
+              <span class="van-button__content"><span class="van-button__text">重新读取</span></span>
+            </button>
+          </article>
+        </div>
+      </section>
+    </main>
+    <script>
+      const states = {
+        404: ["内容包不可用", "内容包不存在或已不可用，请重新读取。"],
+        409: ["内容包状态已变化", "内容包或 Script 状态已变化，请重新读取后再操作。"],
+        422: ["分镜准备未执行", "分镜准备请求未被服务端接受，请重新读取后再操作。"],
+      };
+      const state = new URLSearchParams(location.search).get("state") || "404";
+      const [title, description] = states[state] || states["404"];
+      document.querySelector("#error-code").textContent = `HTTP ${state}`;
+      document.querySelector("#error-title").textContent = title;
+      document.querySelector("#error-description").textContent = description;
+    </script>
+  </body>
+</html>

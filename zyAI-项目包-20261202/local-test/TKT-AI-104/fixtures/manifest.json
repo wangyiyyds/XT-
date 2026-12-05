@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "ticket_id": "TKT-AI-104-FIXTURE",
+  "status": "Review",
+  "artifacts": [
+    {
+      "path": "fixtures.json",
+      "sha256": "ceeefc39064fc8038aea891af3b9a7f9f74d199153045110be3f7b3ec929dffa"
+    }
+  ],
+  "sources": [
+    {
+      "path": "backend/app/services/content_marketing_contract.py",
+      "sha256": "ea499de88b52ea575c8c6eacbedd5a28f2d0f4eb9b00357c83778e002eff8f85"
+    },
+    {
+      "path": "backend/app/services/matrix_revisions.py",
+      "sha256": "129cfd19c631197130d1f5301e1a461637390c0a379af336fa1f2a09e27e3369"
+    },
+    {
+      "path": "backend/app/services/matrix_video_handoff.py",
+      "sha256": "c7fb5c706cbd14330b45330a5aae66eb5665131aa10cf1bce71c7f60d52d7fe7"
+    }
+  ]
+}

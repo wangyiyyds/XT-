@@ -1,0 +1,62 @@
+{
+  "ticket_id": "TKT-AI-101-QA / FE revision-preflight R2",
+  "measured_at": "2026-08-03T02:49:00+08:00",
+  "method": "same-origin iframe layout viewports using the frozen Vite component CSS and matching revision-preflight DOM",
+  "component_css_sha256": "7626176DDFB5580C38E8DA97659FAC80C6DBD2CAFED30D050DE05F33965BD8DD",
+  "measurements": [
+    {
+      "width": 375,
+      "document_client_width": 375,
+      "document_scroll_width": 375,
+      "main_client_width": 375,
+      "main_scroll_width": 375,
+      "section_client_width": 315,
+      "section_scroll_width": 315,
+      "escaping_nodes": 0,
+      "internal_overflow_nodes": 0,
+      "fixed_bottom_nodes": 0,
+      "select_height": 44,
+      "textarea_height": 104,
+      "submit_button_height": 44,
+      "minimum_interactive_height": 44,
+      "boundary_visible": true,
+      "summary_visible": true
+    },
+    {
+      "width": 390,
+      "document_client_width": 390,
+      "document_scroll_width": 390,
+      "main_client_width": 390,
+      "main_scroll_width": 390,
+      "section_client_width": 330,
+      "section_scroll_width": 330,
+      "escaping_nodes": 0,
+      "internal_overflow_nodes": 0,
+      "fixed_bottom_nodes": 0,
+      "select_height": 44,
+      "textarea_height": 104,
+      "submit_button_height": 44,
+      "minimum_interactive_height": 44,
+      "boundary_visible": true,
+      "summary_visible": true
+    },
+    {
+      "width": 428,
+      "document_client_width": 428,
+      "document_scroll_width": 428,
+      "main_client_width": 428,
+      "main_scroll_width": 428,
+      "section_client_width": 368,
+      "section_scroll_width": 368,
+      "escaping_nodes": 0,
+      "internal_overflow_nodes": 0,
+      "fixed_bottom_nodes": 0,
+      "select_height": 44,
+      "textarea_height": 104,
+      "submit_button_height": 44,
+      "minimum_interactive_height": 44,
+      "boundary_visible": true,
+      "summary_visible": true
+    }
+  ]
+}

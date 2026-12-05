@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FE package-confirm responsive QA fixture</title>
+  <link rel="stylesheet" href="build-fe-package-confirm/assets/MatrixDailyTaskView-DNfKCuzR.css">
+  <style>
+    :root {
+      --zy-color-brand: #315efb;
+      --zy-color-brand-soft: #eef2ff;
+      --zy-color-line: #d9dee8;
+      --zy-color-surface: #fff;
+      --zy-color-surface-2: #f5f7fb;
+      --zy-color-text: #253047;
+      --zy-color-ink: #172033;
+      --zy-color-muted: #667085;
+      --zy-color-warning: #b54708;
+      --zy-radius-sm: 10px;
+      --van-button-default-height: 44px;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; margin: 0; background: #eef2f7; color: var(--zy-color-text); font-family: Arial, sans-serif; }
+    .page { width: 100%; min-width: 0; padding: 16px; }
+    .surface { background: var(--zy-color-surface); border-radius: 12px; }
+    .van-button { box-sizing: border-box; width: 100%; min-height: 44px; border: 0; border-radius: 8px; background: var(--zy-color-brand); color: white; }
+  </style>
+</head>
+<body>
+  <main class="page task-page" data-v-fa1fb562>
+    <section class="package-detail surface" data-v-fa1fb562 data-state="ready_for_review">
+      <header data-v-fa1fb562><div data-v-fa1fb562><h2 data-v-fa1fb562>包 #11</h2><small data-v-fa1fb562>目标 1 · v1 · 原始包</small></div><strong data-v-fa1fb562>ready_for_review</strong></header>
+      <div class="package-confirmation" data-v-fa1fb562>
+        <button class="van-button package-confirm-button" data-v-fa1fb562>人工确认</button>
+      </div>
+      <pre data-v-fa1fb562>{
+  "title": "服务端返回的长标题ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  "body": "正文完整显示且不得被横向裁切或固定底栏遮挡。"
+}</pre>
+      <div class="citations" data-v-fa1fb562><h3 data-v-fa1fb562>实际引用 1</h3><article data-v-fa1fb562><strong data-v-fa1fb562>本地可信来源</strong><p data-v-fa1fb562>真实引用长片段ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789</p><small data-v-fa1fb562>知识库 revision 3 · 使用片段 1/2</small></article></div>
+    </section>
+    <section class="package-detail surface" data-v-fa1fb562 data-state="confirmed">
+      <header data-v-fa1fb562><div data-v-fa1fb562><h2 data-v-fa1fb562>包 #11</h2><small data-v-fa1fb562>目标 1 · v1 · 原始包</small></div><strong data-v-fa1fb562>confirmed</strong></header>
+      <p class="package-confirmed-at" data-v-fa1fb562>服务端确认时间：2026-08-03T10:20:30Z</p>
+      <section class="revision-preflight" data-v-fa1fb562>
+        <h3 data-v-fa1fb562>类型化改稿预检</h3>
+        <div class="revision-form" data-v-fa1fb562>
+          <label data-v-fa1fb562><span data-v-fa1fb562>改稿类型</span><select data-v-fa1fb562><option>精简压缩</option></select></label>
+          <label data-v-fa1fb562><span data-v-fa1fb562>改稿指令</span><textarea data-v-fa1fb562>确认后才开放的预检入口。</textarea></label>
+          <button class="van-button" data-v-fa1fb562>仅执行预检</button>
+          <p class="revision-boundary" data-v-fa1fb562>本次只验证请求；不会保存、排队或生成内容。</p>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

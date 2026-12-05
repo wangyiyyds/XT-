@@ -1,0 +1,65 @@
+# ===== 依赖与包管理器缓存 =====
+node_modules/
+.corepack/
+.pnpm-store/
+.npm/
+.yarn/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== 构建产物 =====
+dist/
+build/
+out/
+.vite/
+*.tsbuildinfo
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.iml
+
+# ===== 环境变量 / 本地配置（保留 .example 模板）=====
+.env
+.env.local
+.env.development
+.env.production
+.env.local.docker
+.env.*.local
+*.local
+
+# ===== 日志 / 运行时数据 =====
+logs/
+*.log
+.runtime/
+.local/
+*.pid
+
+# ===== 本地测试数据库 / 数据文件 =====
+test.db
+*.sqlite
+*.sqlite3
+
+# ===== AI / 工具缓存 =====
+.impeccable/
+.workbuddy/
+.claude/settings.local.json
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini

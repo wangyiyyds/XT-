@@ -1,0 +1,34 @@
+{
+  "ticket_id": "TKT-AI-105",
+  "decision": "APPROVE_BACKUP_GATE",
+  "checked_at_utc": "2026-08-03T17:35:28Z",
+  "target": {
+    "public_ip": "39.97.255.232",
+    "hostname": "iZ2ze7j78cztapjxez341xZ",
+    "app_dir_exists": true,
+    "backup_dir_exists": true,
+    "disk_free_kb": 154504772,
+    "compose_project": "zhiying_ai",
+    "compose_running_count": 5,
+    "all_running_container_count": 5,
+    "other_running_container_count": 0,
+    "running_container_baseline_sha256": "b34f0ffec97945df545b3d6eef6ccee55fa9c1b1169bdd37d75e6231d913a3db",
+    "other_container_baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "listening_port_count": 46,
+    "listening_port_baseline_sha256": "0eb873c9d90164fea98b0b463d887c37fbc7b820a83b431456668e3c65acd2cc",
+    "loopback_health_ok": true,
+    "public_http": {
+      "home": 200,
+      "health": 200,
+      "docs": 200
+    }
+  },
+  "excluded_candidate": {
+    "public_ip": "8.138.244.218",
+    "hostname": "iZ7xv7dvvqp46tlyepf6qsZ",
+    "app_dir_exists": false,
+    "compose_running_count": 0
+  },
+  "sensitive_values_recorded": false,
+  "production_mutation_performed": false
+}

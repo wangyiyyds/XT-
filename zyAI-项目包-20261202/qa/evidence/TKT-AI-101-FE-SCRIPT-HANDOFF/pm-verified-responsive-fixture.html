@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Script draft handoff responsive evidence</title>
+    <link rel="stylesheet" href="/assets/index-He0Nb6k5.css" />
+    <link rel="stylesheet" href="/assets/MatrixDailyTaskView-fT9rzGwF.css" />
+    <style>
+      html, body { margin: 0; background: #f5f7fb; }
+      body { padding: 16px; box-sizing: border-box; }
+      #evidence-root { width: 100%; max-width: 720px; margin: 0 auto; min-width: 0; }
+      .evidence-card { background: #fff; border: 1px solid #e7e9ef; border-radius: 12px; padding: 16px; box-sizing: border-box; min-width: 0; }
+      .evidence-label { margin: 0 0 8px; color: #667085; font-size: 13px; }
+      .evidence-gap { height: 16px; }
+      .van-button { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <main id="evidence-root" data-v-29927a80>
+      <section class="evidence-card">
+        <p class="evidence-label">请求进行中</p>
+        <div class="script-handoff" data-v-29927a80>
+          <h3 data-v-29927a80>分镜草稿衔接</h3>
+          <button id="handoff-loading" class="van-button van-button--primary van-button--normal script-handoff-button" type="button" disabled data-v-29927a80>
+            <span class="van-button__content"><span class="van-button__text">正在准备分镜…</span></span>
+          </button>
+          <p id="handoff-status" role="status" aria-live="polite" data-v-29927a80>正在向服务端创建或复用分镜草稿，请稍候。</p>
+          <p class="script-handoff-boundary" data-v-29927a80>服务端仅创建或复用 Script；不会创建 VideoTask、调用模型、计费、进入队列、发布或部署。</p>
+        </div>
+        <div class="evidence-gap"></div>
+        <p class="evidence-label">弱网未知结果</p>
+        <div class="script-handoff" data-v-29927a80>
+          <p data-v-29927a80>连接中断，结果未知。最近只读内容仍保留，可以安全使用原请求键恢复。</p>
+          <div class="script-handoff-retry" data-v-29927a80>
+            <button id="handoff-retry" class="van-button van-button--default van-button--normal" type="button">
+              <span class="van-button__content"><span class="van-button__text">使用同一请求键重试</span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
