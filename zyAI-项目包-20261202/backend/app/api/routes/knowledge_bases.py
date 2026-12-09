@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
@@ -7,6 +8,7 @@ from pypdf.errors import PyPdfError
 from sqlalchemy import case, delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 
+from app.config import settings
 from app.dependencies import CurrentAgent, DatabaseSession
 from app.models import KnowledgeBase, KnowledgeChunk, KnowledgeDocument, utc_now
 from app.schemas import (
@@ -20,7 +22,11 @@ from app.schemas import (
     KnowledgeDocumentUpdateRequest,
     MessageResponse,
 )
-from app.services.knowledge import chunk_document, extract_pdf_text
+from app.services.knowledge import extract_pdf_text, rebuild_chunks, vectorize_document
+from app.services.video_materials import MATERIAL_CATEGORIES
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/knowledge-bases", tags=["knowledge-bases"])
@@ -151,33 +157,18 @@ async def _replace_chunks(
     db: DatabaseSession,
     document: KnowledgeDocument,
 ) -> None:
-    await db.execute(
-        delete(KnowledgeChunk).where(
-            KnowledgeChunk.knowledge_document_id == document.id,
-            KnowledgeChunk.agent_id == document.agent_id,
-        )
-    )
-    chunks = chunk_document(document.content)
-    if not chunks:
+    count = await rebuild_chunks(db, document)
+    if count == 0:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="知识内容不能为空",
         )
-    for index, content in enumerate(chunks):
-        db.add(
-            KnowledgeChunk(
-                knowledge_base_id=document.knowledge_base_id,
-                knowledge_document_id=document.id,
-                agent_id=document.agent_id,
-                chunk_index=index,
-                content=content,
-                char_count=len(content),
-            )
-        )
-    document.char_count = len(document.content)
-    document.chunk_count = len(chunks)
-    document.status = "ready"
-    document.error_message = None
+    if settings.vector_ready:
+        # best-effort 向量化：与乐享同步口径一致，失败只记日志（关键词路仍覆盖检索）
+        try:
+            await vectorize_document(db, document)
+        except Exception:
+            logger.warning("文档 %s 向量写入失败，已保留关键词检索", document.id, exc_info=True)
 
 
 def _bump_knowledge_revision(knowledge_base: KnowledgeBase) -> None:
@@ -222,6 +213,13 @@ async def create_knowledge_base(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="仅管理员可创建公共知识库")
     if payload.scope == "private" and (payload.is_default or payload.category != "general"):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="私有知识库不能设置公共分类或默认继承")
+    # 素材库走"按视频类型路由"检索；若勾默认继承会被 retrieve_knowledge 无条件注入
+    # 所有检索（含手动选题/聊天），破坏类型隔离并挤占上下文预算
+    if payload.category in MATERIAL_CATEGORIES and payload.is_default:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="素材库按视频类型自动路由，不支持默认继承",
+        )
     knowledge_base = KnowledgeBase(
         agent_id=current_agent.id,
         name=payload.name.strip(),
@@ -281,6 +279,11 @@ async def update_knowledge_base(
         if knowledge_base.scope != "global" or not current_agent.is_admin:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="仅管理员可修改默认继承")
         knowledge_base.is_default = payload.is_default
+    if knowledge_base.category in MATERIAL_CATEGORIES and knowledge_base.is_default:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="素材库按视频类型自动路由，不支持默认继承",
+        )
     try:
         await db.commit()
     except IntegrityError as exc:

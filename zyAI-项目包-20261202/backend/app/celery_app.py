@@ -12,6 +12,8 @@ celery_app = Celery(
         "app.tasks.video",
         "app.tasks.publishing",
         "app.tasks.sync",
+        "app.tasks.lexiang",
+        "app.tasks.daily_topics",
     ],
 )
 celery_app.conf.update(
@@ -32,6 +34,16 @@ celery_app.conf.update(
         "sync-platform-interactions": {
             "task": "app.tasks.sync.sync_platform_interactions",
             "schedule": crontab(minute="*/5"),
+        },
+        "sync-lexiang-knowledge": {
+            "task": "app.tasks.lexiang.sync_lexiang_sources",
+            "schedule": crontab(
+                minute=f"*/{settings.lexiang_sync_interval_minutes}"
+            ),
+        },
+        "generate-daily-topics": {
+            "task": "app.tasks.daily_topics.generate_daily_topics",
+            "schedule": crontab(hour=settings.daily_topics_hour, minute=0),
         },
     },
 )

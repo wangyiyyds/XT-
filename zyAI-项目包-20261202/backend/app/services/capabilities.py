@@ -128,6 +128,23 @@ def get_capabilities() -> dict[str, Any]:
         *(["HAPPYHORSE_API_KEY（或 LLM_API_KEY）"] if not happyhorse_key else []),
         *provider_shared_missing,
     ]
+    # 火山数字人：AK/SK + 语音合成（豆包 VOLC_TTS_API_KEY 或阿里云 TTS 任一）
+    # + 公网存储（火山要拉取音频 URL）+ FFmpeg（concat）
+    volc_tts_ready = bool(settings.volc_tts_api_key) or tts_configured
+    volc_missing = [
+        *(
+            []
+            if settings.volc_avatar_configured
+            else ["VOLC_ACCESS_KEY", "VOLC_SECRET_KEY"]
+        ),
+        *(
+            []
+            if volc_tts_ready
+            else ["VOLC_TTS_API_KEY（豆包语音，或改用阿里云 TTS 三件套）"]
+        ),
+        *storage_missing,
+        *([] if ffmpeg_configured else ["FFMPEG_PATH"]),
+    ]
     video_providers = [
         {
             "id": "classic",
@@ -193,6 +210,23 @@ def get_capabilities() -> dict[str, Any]:
             "estimated_usd_per_second": None,
             "note": "阿里云百炼短片模型；费用以账号实际账单为准。",
         },
+        {
+            "id": "volc_avatar",
+            "label": "火山数字人",
+            "model": f"realman_avatar:{settings.volc_avatar_resource_id}",
+            "mode": "full_script",
+            "configured": not volc_missing,
+            "state": "available" if not volc_missing else "needs_configuration",
+            "is_preview": False,
+            "availability": "available" if not volc_missing else "needs_configuration",
+            "missing": volc_missing,
+            "aspect_ratios": ["9:16"],
+            "durations": [],
+            "requires_paid_confirmation": True,
+            "estimated_usd_per_second": None,
+            "auto_generate": settings.volc_avatar_auto,
+            "note": "文案确认后自动合成数字人口播视频；音频需公网可达（OSS），费用以火山账单为准。",
+        },
     ]
     douyin_missing = _missing(
         {
@@ -221,6 +255,22 @@ def get_capabilities() -> dict[str, Any]:
         )
         if settings.wechat_publish_mode == "official"
         else []
+    )
+    lexiang_missing = _missing(
+        {
+            "LEXIANG_APP_KEY": settings.lexiang_app_key,
+            "LEXIANG_APP_SECRET": settings.lexiang_app_secret,
+        }
+    )
+    vector_missing = _missing(
+        {
+            "MILVUS_URI": settings.milvus_uri,
+            "EMBEDDING_API_KEY（或 LLM_API_KEY）": (
+                ""
+                if settings.embedding_provider == "mock"
+                else settings.embedding_api_key_resolved
+            ),
+        }
     )
 
     return {
@@ -304,6 +354,21 @@ def get_capabilities() -> dict[str, Any]:
                 "comments": False,
                 "messages": False,
                 "missing": wechat_missing,
+            },
+        },
+        "knowledge": {
+            "lexiang": {
+                "mode": "openapi",
+                "configured": settings.lexiang_configured,
+                "missing": lexiang_missing,
+            },
+            "vector": {
+                "mode": settings.embedding_provider,
+                "configured": settings.vector_ready,
+                "model": settings.embedding_model,
+                "dimensions": settings.embedding_dimensions,
+                "collection": settings.milvus_collection,
+                "missing": vector_missing,
             },
         },
     }

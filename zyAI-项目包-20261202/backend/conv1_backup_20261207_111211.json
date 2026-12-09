@@ -1,0 +1,200 @@
+[
+ {
+  "role": "user",
+  "content": "帮我按这个选题写一版数字人口播文案，宁短勿长",
+  "created_at": "2026-12-05T19:32:51.840891+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "# 想靠AI大模型找工作？明天照这三步做\n\n这是一条你今天看完、明天就能直接照着做的行动路径。我在北京东城区做了7年老师，一直专注教求职者怎么用AI大模型拿offer。今天不讲理论，只讲你明天一早起来就能动手的三步动作清单。\n\n第一步，用AI拆解岗位JD。明天打开任意一个主流AI大模型，把你最想投的那个岗位的招聘要求复制进去，加上一句话：“请帮我把这段要求拆成核心硬技能、加分软技能和隐藏考核点。”这一步的目的，是让你别再凭感觉写简历，而是精准看清企业到底想要什么人。\n\n第二步，让AI当你的面试陪练。把刚才拆出来的核心技能点喂给AI，对它说：“请你扮演这个岗位的面试官，针对这些技能点向我提问，每次只问一个问题，等我回答后给我打分并指出怎么优化。”这一步的目的，是让你在见真面试官之前，提前暴露短板、把话术练顺。\n\n第三步，用AI生成定制化求职信。把你的真实经历和岗位要求一起发给AI，让它帮你写一封不超过三百字的求职邮件正文，重点突出你和岗位的匹配度。这一步的目的，是让你在投递时比海投的人多一个被HR点开的理由。\n\n这三步没有任何门槛，不需要你会写代码，只需要你明天愿意花半小时去试。如果你想更系统地掌握用AI大模型找工作的方法，欢迎来找我咨询，或者领取我整理好的AI求职指令资料包。我是专注AI大模型求职辅导的老师，期待帮你把工具真正变成拿到offer的底气。",
+  "generation_type": "chat",
+  "created_at": "2026-12-05T19:32:51.840891+00:00",
+  "provider_mode": "live",
+  "generation_id": "1fbad898-4860-449e-9448-4fdbd93aaad5",
+  "knowledge_usage": {
+   "generation_id": "1fbad898-4860-449e-9448-4fdbd93aaad5",
+   "status": "not_requested",
+   "generation_mode": "no_knowledge_selected",
+   "selected_base_count": 0,
+   "selected_bases": [],
+   "matched_document_count": 0,
+   "matched_fragment_count": 0,
+   "used_base_count": 0,
+   "used_document_count": 0,
+   "used_fragment_count": 0,
+   "retrieval_mode": "none",
+   "keyword_candidate_count": 0,
+   "vector_available": false,
+   "vector_reason": "not_attempted",
+   "vector_candidate_count": 0,
+   "vector_latency_ms": null,
+   "embedding_latency_ms": null,
+   "fragments": []
+  }
+ },
+ {
+  "role": "user",
+  "content": "可以",
+  "created_at": "2026-12-05T19:33:04.984165+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "# 想靠AI大模型找工作？明天照这三步做\n\n这是一条你今天看完、明天就能直接照着做的行动路径。我在北京东城区做了7年老师，一直专注教求职者怎么用AI大模型拿offer。今天不讲理论，只讲你明天一早起来就能动手的三步动作清单。\n\n第一步，用AI拆解岗位JD。明天打开任意一个主流AI大模型，把你最想投的那个岗位的招聘要求复制进去，加上一句话：“请帮我把这段要求拆成核心硬技能、加分软技能和隐藏考核点。”这一步的目的，是让你别再凭感觉写简历，而是精准看清企业到底想要什么人。\n\n第二步，让AI当你的面试陪练。把刚才拆出来的核心技能点喂给AI，对它说：“请你扮演这个岗位的面试官，针对这些技能点向我提问，每次只问一个问题，等我回答后给我打分并指出怎么优化。”这一步的目的，是让你在见真面试官之前，提前暴露短板、把话术练顺。\n\n第三步，用AI生成定制化求职信。把你的真实经历和岗位要求一起发给AI，让它帮你写一封不超过三百字的求职邮件正文，重点突出你和岗位的匹配度。这一步的目的，是让你在投递时比海投的人多一个被HR点开的理由。\n\n这三步没有任何门槛，不需要你会写代码，只需要你明天愿意花半小时去试。如果你想更系统地掌握用AI大模型找工作的方法，欢迎来找我咨询，或者领取我整理好的AI求职指令资料包。我是专注AI大模型求职辅导的老师，期待帮你把工具真正变成拿到offer的底气。",
+  "generation_type": "chat",
+  "created_at": "2026-12-05T19:33:04.984165+00:00",
+  "provider_mode": "live",
+  "generation_id": "1a26f68a-2dac-4a1a-9fe1-2623e3c6f408",
+  "knowledge_usage": {
+   "generation_id": "1a26f68a-2dac-4a1a-9fe1-2623e3c6f408",
+   "status": "not_requested",
+   "generation_mode": "no_knowledge_selected",
+   "selected_base_count": 0,
+   "selected_bases": [],
+   "matched_document_count": 0,
+   "matched_fragment_count": 0,
+   "used_base_count": 0,
+   "used_document_count": 0,
+   "used_fragment_count": 0,
+   "retrieval_mode": "none",
+   "keyword_candidate_count": 0,
+   "vector_available": false,
+   "vector_reason": "not_attempted",
+   "vector_candidate_count": 0,
+   "vector_latency_ms": null,
+   "embedding_latency_ms": null,
+   "fragments": []
+  }
+ },
+ {
+  "role": "assistant",
+  "content": "想靠AI大模型找工作？明天照这三步做：拆JD、练面试、写求职信。赶紧去试！",
+  "generation_type": "chat",
+  "auto_shortened": true,
+  "created_at": "2026-12-05T19:33:16.223960+00:00"
+ },
+ {
+  "role": "user",
+  "content": "好了",
+  "created_at": "2026-12-05T19:33:16.244207+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "原口播约 525 字（≈66.0 元）超出 45 字预算，已自动精简为：\n\n想靠AI大模型找工作？明天照这三步做：拆JD、练面试、写求职信。赶紧去试！\n\n（约 31 字 ≈ 8 秒 ≈ 4.0 元）满意就回复「好了」生成视频；想再调整，直接说修改要求。",
+  "video_event": "video_reply",
+  "task_id": null,
+  "video_url": null,
+  "thumbnail_url": null,
+  "created_at": "2026-12-05T19:33:16.244207+00:00"
+ },
+ {
+  "role": "user",
+  "content": "不用精简",
+  "created_at": "2026-12-05T19:35:07.077205+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "# 想靠AI大模型找工作？明天照这三步做\n\n这是一条你今天看完、明天就能直接照着做的行动路径。我是老师，在北京东城区做了7年求职辅导，专长就是教求职者怎么用AI大模型拿offer。今天不讲理论，只讲你明天一早起来就能动手的三步动作清单。\n\n第一步，用AI拆解岗位JD。明天打开任意一个主流AI大模型，把你最想投的那个岗位的招聘要求复制进去，加上一句话：“请帮我把这段要求拆成核心硬技能、加分软技能和隐藏考核点。”这一步的目的，是让你别再凭感觉写简历，而是精准看清企业到底想要什么人。\n\n第二步，让AI当你的面试陪练。把刚才拆出来的核心技能点喂给AI，对它说：“请你扮演这个岗位的面试官，针对这些技能点向我提问，每次只问一个问题，等我回答后给我打分并指出怎么优化。”这一步的目的，是让你在见真面试官之前，提前暴露短板、把话术练顺。\n\n第三步，用AI生成定制化求职信。把你的真实经历和岗位要求一起发给AI，让它帮你写一封不超过三百字的求职邮件正文，重点突出你和岗位的匹配度。这一步的目的，是让你在投递时比海投的人多一个被HR点开的理由。\n\n这三步没有任何门槛，不需要你会写代码，只需要你明天愿意花半小时去试。如果你想更系统地掌握用AI大模型找工作的方法，欢迎来找我咨询，或者领取我整理好的AI求职指令资料包。我是专注AI大模型求职辅导的老师，期待帮你把工具真正变成拿到offer的底气。",
+  "generation_type": "chat",
+  "created_at": "2026-12-05T19:35:07.077205+00:00",
+  "provider_mode": "live",
+  "generation_id": "2c8d6a10-bf13-4b98-8aab-13da3bc7f4c1",
+  "knowledge_usage": {
+   "generation_id": "2c8d6a10-bf13-4b98-8aab-13da3bc7f4c1",
+   "status": "not_requested",
+   "generation_mode": "no_knowledge_selected",
+   "selected_base_count": 0,
+   "selected_bases": [],
+   "matched_document_count": 0,
+   "matched_fragment_count": 0,
+   "used_base_count": 0,
+   "used_document_count": 0,
+   "used_fragment_count": 0,
+   "retrieval_mode": "none",
+   "keyword_candidate_count": 0,
+   "vector_available": false,
+   "vector_reason": "not_attempted",
+   "vector_candidate_count": 0,
+   "vector_latency_ms": null,
+   "embedding_latency_ms": null,
+   "fragments": []
+  }
+ },
+ {
+  "role": "assistant",
+  "content": "想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！",
+  "generation_type": "chat",
+  "auto_shortened": true,
+  "created_at": "2026-12-05T19:35:25.132724+00:00"
+ },
+ {
+  "role": "user",
+  "content": "直接生成",
+  "created_at": "2026-12-05T19:35:25.147001+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "原口播约 530 字（≈66.5 元）超出 45 字预算，已自动精简为：\n\n想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！\n\n（约 35 字 ≈ 9 秒 ≈ 4.5 元）满意就回复「好了」生成视频；想再调整，直接说修改要求。",
+  "video_event": "video_reply",
+  "task_id": null,
+  "video_url": null,
+  "thumbnail_url": null,
+  "created_at": "2026-12-05T19:35:25.147001+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！",
+  "generation_type": "chat",
+  "auto_shortened": true,
+  "created_at": "2026-12-05T19:36:14.536799+00:00"
+ },
+ {
+  "role": "user",
+  "content": "好了",
+  "created_at": "2026-12-05T19:36:14.559262+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "原口播约 91 字（≈11.5 元）超出 45 字预算，已自动精简为：\n\n想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！\n\n（约 35 字 ≈ 9 秒 ≈ 4.5 元）满意就回复「好了」生成视频；想再调整，直接说修改要求。",
+  "video_event": "video_reply",
+  "task_id": null,
+  "video_url": null,
+  "thumbnail_url": null,
+  "created_at": "2026-12-05T19:36:14.559262+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！",
+  "generation_type": "chat",
+  "auto_shortened": true,
+  "created_at": "2026-12-05T19:36:25.235291+00:00"
+ },
+ {
+  "role": "user",
+  "content": "好了",
+  "created_at": "2026-12-05T19:36:25.249965+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "原口播约 90 字（≈11.5 元）超出 45 字预算，已自动精简为：\n\n想靠AI找工作？明天照这三步做：用AI拆JD、练面试、写求职信。想要指令包，来找我！\n\n（约 35 字 ≈ 9 秒 ≈ 4.5 元）满意就回复「好了」生成视频；想再调整，直接说修改要求。",
+  "video_event": "video_reply",
+  "task_id": null,
+  "video_url": null,
+  "thumbnail_url": null,
+  "created_at": "2026-12-05T19:36:25.249965+00:00"
+ },
+ {
+  "role": "user",
+  "content": "好了",
+  "created_at": "2026-12-05T19:42:02.947083+00:00"
+ },
+ {
+  "role": "assistant",
+  "content": "🎬 数字人视频开始生成（约 9 秒 · 预计 4.5 元），通常需要 2~4 分钟，进度会显示在这里。",
+  "video_event": "video_started",
+  "task_id": 3,
+  "video_url": null,
+  "thumbnail_url": null,
+  "created_at": "2026-12-05T19:42:02.947083+00:00",
+  "kind": "video"
+ }
+]

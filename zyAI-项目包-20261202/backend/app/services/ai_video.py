@@ -5,6 +5,9 @@ import base64
 import hashlib
 import ipaddress
 import json
+import secrets
+import shutil
+import subprocess
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -17,11 +20,17 @@ import httpx
 from app.config import settings
 from app.schemas import ScriptPlan
 from app.services.errors import ExternalServiceError, IntegrationNotConfigured
+from app.services.storage import storage_service
+from app.services.tts import tts_service
 from app.services.video import video_service
+from app.services.volc_visual import VolcNetworkError, get_task_result, submit_avatar_task
 
 
 ProgressCallback = Callable[[int], Awaitable[None]]
 StateCallback = Callable[[dict[str, Any]], Awaitable[None]]
+
+# 数字人口播音频上限（火山文档未明示，保守 5 分钟；超限报明确错误提示拆分文案）
+MAX_AVATAR_AUDIO_SECONDS = 300
 
 
 def _prompt(plan: ScriptPlan, duration: int, aspect_ratio: str) -> str:
@@ -466,6 +475,260 @@ class AIVideoService:
                 raise ExternalServiceError("Gemini 返回的文件不是有效 MP4")
         return destination
 
+    @staticmethod
+    def _ffprobe() -> str:
+        candidate = Path(settings.ffmpeg_path)
+        if candidate.is_file() and candidate.stem == "ffmpeg":
+            return str(candidate.with_name("ffprobe"))
+        found = shutil.which("ffprobe")
+        if found:
+            return found
+        raise ExternalServiceError("未找到 ffprobe，无法校验数字人音频时长")
+
+    @classmethod
+    def _probe_duration(cls, path: Path) -> float:
+        result = subprocess.run(
+            [
+                cls._ffprobe(),
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "csv=p=0",
+                path.name,
+            ],
+            # cwd+纯 ASCII 相对文件名：ffmpeg 系工具在 Windows 上无法解码含中文的
+            # argv 路径（Illegal byte sequence），classic 管线同样规避，勿改回绝对路径
+            cwd=str(path.parent),
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        # Windows 下 text=True 会按 GBK 解码含中文路径的输出而崩溃，必须显式 UTF-8
+        stdout = result.stdout.decode("utf-8", "ignore").strip()
+        try:
+            return float(stdout)
+        except ValueError as exc:
+            stderr = result.stderr.decode("utf-8", "ignore")[:200]
+            raise ExternalServiceError(
+                f"数字人音频时长探测失败（ffprobe 退出码 {result.returncode}）：{stderr or stdout!r}"
+            ) from exc
+
+    def _ffmpeg_bin(self) -> str:
+        candidate = Path(settings.ffmpeg_path)
+        executable = (
+            str(candidate)
+            if candidate.is_absolute() and candidate.is_file()
+            else shutil.which(settings.ffmpeg_path) or ""
+        )
+        if not executable:
+            raise IntegrationNotConfigured("未找到 FFmpeg，无法合成数字人口播音频")
+        return executable
+
+    async def _tts_segment(self, text: str, voice_type: str) -> bytes:
+        """数字人口播配音：优先豆包语音（与数字人同厂商），未配置则回退阿里云 NLS。"""
+        if settings.volc_tts_api_key:
+            from app.services.volc_tts import synthesize as volc_synthesize
+
+            return await volc_synthesize(text)
+        return await tts_service.synthesize(text, voice_type)
+
+    async def _build_avatar_audio(self, plan: ScriptPlan, work_dir: Path) -> Path:
+        """逐分镜 TTS（绕开单次长度限制）→ FFmpeg concat 为单条 wav。"""
+        audio_dir = work_dir / "dh_audio"
+        audio_dir.mkdir(parents=True, exist_ok=True)
+        voice_type = settings.digital_human_voice_type or "female_warm"
+        scene_files: list[Path] = []
+        for position, scene in enumerate(plan.scenes, start=1):
+            text = (scene.narration or "").strip()
+            if not text:
+                continue
+            segment = audio_dir / f"scene-{position}.mp3"
+            segment.write_bytes(await self._tts_segment(text, voice_type))
+            scene_files.append(segment)
+        if not scene_files:
+            raise ExternalServiceError("文案没有可合成的口播内容")
+        concat_list = audio_dir / "concat.txt"
+        concat_list.write_text(
+            "\n".join(f"file '{path.name}'" for path in scene_files),
+            encoding="utf-8",
+        )
+        # 与 concat 的 cwd=audio_dir 保持一致：输出写到 audio_dir，
+        # 否则 ffmpeg 按相对名落在 audio_dir，而调用方拿到的 work_dir 路径下无文件
+        narration = audio_dir / "narration.wav"
+
+        def _concat() -> None:
+            try:
+                subprocess.run(
+                    [
+                        self._ffmpeg_bin(),
+                        "-y",
+                        "-f",
+                        "concat",
+                        "-safe",
+                        "0",
+                        "-i",
+                        concat_list.name,
+                        "-c:a",
+                        "pcm_s16le",
+                        "-ar",
+                        "16000",
+                        narration.name,
+                    ],
+                    cwd=audio_dir,
+                    capture_output=True,
+                    timeout=300,
+                    check=True,
+                )
+            except subprocess.CalledProcessError as exc:
+                stderr = (exc.stderr or b"").decode("utf-8", "ignore")[-300:]
+                raise ExternalServiceError(f"口播音频拼接失败：{stderr}") from exc
+
+        await asyncio.to_thread(_concat)
+        duration = await asyncio.to_thread(self._probe_duration, narration)
+        if duration > MAX_AVATAR_AUDIO_SECONDS:
+            raise ExternalServiceError(
+                f"口播音频约 {int(duration)} 秒，超过数字人单条上限 "
+                f"{MAX_AVATAR_AUDIO_SECONDS} 秒，请拆分为多条文案"
+            )
+        return narration
+
+    @staticmethod
+    def _validate_public_audio_url(url: str) -> None:
+        parsed = urlsplit(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise ExternalServiceError("数字人素材必须是公网 http(s) 地址")
+        if parsed.hostname in {"localhost"} or parsed.hostname.startswith("127."):
+            raise ExternalServiceError(
+                "存储返回了本机地址，火山无法拉取素材："
+                "请将 STORAGE_PROVIDER 设为 oss 或把 PUBLIC_BASE_URL 配成公网域名"
+            )
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError:
+            return
+        if not address.is_global:
+            raise ExternalServiceError("存储返回了内网地址，火山无法拉取素材，请改用 OSS/公网域名")
+
+    async def _stage_avatar_image(self, task_id: int) -> tuple[str, str | None]:
+        """形象照片就位（方案 B）：本地路径 → 临时 public-read 直链；返回 (URL, 待删对象key)。
+
+        未配置本地路径但配置了 VOLC_AVATAR_IMAGE_URL 时按用户给的稳定 URL 直传（不删）。
+        """
+        if settings.volc_avatar_image_path:
+            path = settings.resolve_project_path(settings.volc_avatar_image_path)
+            if not Path(path).is_file():
+                raise ExternalServiceError(
+                    f"数字人形象照片不存在：{path}（请检查 VOLC_AVATAR_IMAGE_PATH）"
+                )
+            suffix = Path(path).suffix.lower() or ".jpg"
+            object_key = f"digital-human/{task_id}-{secrets.token_hex(8)}/portrait{suffix}"
+            url = await storage_service.upload_public(Path(path), object_key)
+            self._validate_public_audio_url(url)
+            return url, object_key
+        if settings.volc_avatar_image_url:
+            return settings.volc_avatar_image_url, None
+        return "", None
+
+    async def _volc_avatar(
+        self,
+        plan: ScriptPlan,
+        task_id: int,
+        current: dict[str, Any],
+        on_progress: ProgressCallback,
+        on_state: StateCallback,
+    ) -> tuple[str, dict[str, str] | None]:
+        """火山数字人：文案 → TTS 整段口播 → 上传公网 URL → CVSubmitTask → CVGetResult。"""
+        if not settings.volc_avatar_configured:
+            raise IntegrationNotConfigured(
+                "火山数字人尚未配置 VOLC_ACCESS_KEY / VOLC_SECRET_KEY"
+            )
+        work_dir = self._work_dir(task_id)
+        task_id_remote = str(current.get("provider_task_id") or "")
+        if not task_id_remote:
+            narration = await self._build_avatar_audio(plan, work_dir)
+            await on_progress(20)
+            # 火山媒体拉取不吃签名 URL（对照实验确认）→ 对象级 public-read 直链，
+            # 随机路径防枚举，任务结束由 processing 收尾删除 + OSS 生命周期兜底
+            temp_keys: list[str] = []
+            object_key = f"digital-human/{task_id}-{secrets.token_hex(8)}/narration.wav"
+            audio_url = await storage_service.upload_public(narration, object_key)
+            self._validate_public_audio_url(audio_url)
+            temp_keys.append(object_key)
+            image_kwargs: dict[str, Any] = {}
+            from app.services.volc_visual import requires_image
+
+            if requires_image():
+                image_url, image_key = await self._stage_avatar_image(task_id)
+                if image_url:
+                    image_kwargs["image_url"] = image_url
+                if image_key:
+                    temp_keys.append(image_key)
+            await on_state(
+                {
+                    "provider_state": "posting",
+                    "dh_temp_object_keys": temp_keys,
+                }
+            )
+            try:
+                task_id_remote = await submit_avatar_task(audio_url, **image_kwargs)
+            except VolcNetworkError as exc:
+                await on_state({"provider_state": "create_outcome_unknown"})
+                raise ExternalServiceError(
+                    "火山数字人提交结果未知，为避免重复扣费不会自动重试"
+                ) from exc
+            except ExternalServiceError:
+                await on_state({"provider_state": "create_rejected"})
+                raise
+            await on_state(
+                {
+                    "provider_state": "provider_task_saved",
+                    "provider_task_id": task_id_remote,
+                }
+            )
+        await on_progress(30)
+        deadline = time.monotonic() + settings.ai_video_timeout
+        read_failures = 0
+        while time.monotonic() < deadline:
+            try:
+                result = await get_task_result(task_id_remote)
+                read_failures = 0
+            except VolcNetworkError as exc:
+                read_failures += 1
+                if read_failures >= 5:
+                    raise ExternalServiceError("连续查询火山数字人任务失败") from exc
+                await asyncio.sleep(min(settings.volc_avatar_poll_interval, 15))
+                continue
+            status = str(
+                _find_value(result, {"status", "task_status", "state"}) or ""
+            ).upper()
+            if status in {"DONE", "SUCCEEDED", "SUCCESS", "COMPLETED"}:
+                video_url = str(
+                    _find_value(result, {"video_url", "_video_url", "url"}) or ""
+                )
+                if not video_url:
+                    raise ExternalServiceError("火山数字人成功响应中没有视频地址")
+                return video_url, None
+            if status in {"FAILED", "ERROR", "EXPIRED", "CANCELED", "CANCELLED"}:
+                message = _find_value(result, {"message", "error_message", "msg"})
+                raise ExternalServiceError(f"火山数字人生成失败：{message or status}")
+            if status not in {
+                "",
+                "PENDING",
+                "QUEUED",
+                "IN_QUEUE",
+                "RUNNING",
+                "PROCESSING",
+                "GENERATING",
+                "IN_PROGRESS",
+                "WAITING",
+            }:
+                raise ExternalServiceError(f"火山数字人返回未知任务状态：{status}")
+            await on_progress(45 if status in {"RUNNING", "PROCESSING", "IN_PROGRESS"} else 25)
+            await asyncio.sleep(settings.volc_avatar_poll_interval)
+        raise ExternalServiceError("火山数字人视频生成超时")
+
     async def generate(
         self,
         provider: str,
@@ -503,6 +766,15 @@ class AIVideoService:
                 prompt,
                 aspect_ratio,
                 duration,
+                current,
+                on_progress,
+                on_state,
+            )
+            await self._download(url, video_path, headers=headers)
+        elif provider == "volc_avatar":
+            url, headers = await self._volc_avatar(
+                plan,
+                task_id,
                 current,
                 on_progress,
                 on_state,

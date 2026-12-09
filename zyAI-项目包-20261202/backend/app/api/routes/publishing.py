@@ -14,10 +14,30 @@ from app.schemas import (
     PublishListResponse,
     PublishRecordResponse,
 )
+from app.services.capabilities import get_capabilities
 from app.tasks.dispatch import dispatch_publish
 
 
 router = APIRouter(prefix="/publish", tags=["publishing"])
+
+# 手动交接（拉起平台发布页）物料：平台未开通自动发布时，发布=复制文案+下载视频+打开此页
+PLATFORM_HANDOFF = {
+    "douyin": {
+        "label": "抖音",
+        "creator_upload_url": "https://creator.douyin.com/creator-micro/content/upload",
+        "instructions": "复制文案、下载成片后，在打开的抖音创作者中心上传发布；完成后回来点「已发布」。",
+    },
+    "kuaishou": {
+        "label": "快手",
+        "creator_upload_url": "https://cp.kuaishou.com/article/publish/video",
+        "instructions": "复制文案、下载成片后，在打开的快手创作者平台上传发布；完成后回来点「已发布」。",
+    },
+    "wechat": {
+        "label": "视频号",
+        "creator_upload_url": "https://channels.weixin.qq.com",
+        "instructions": "下载视频后前往视频号助手上传，并在完成后人工确认。",
+    },
+}
 
 
 async def _owned_record(
@@ -57,9 +77,16 @@ async def create_publish_records(
     if scheduled_at and scheduled_at <= datetime.now(timezone.utc):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="定时时间必须晚于当前时间")
 
+    # 能力驱动：该平台没开通自动发布 → 走手动交接（无需绑定账号）。
+    # 将来配置了抖音/快手凭证后 auto_publish=True，自动回到"必须绑账号"的严格路径。
+    platform_caps = get_capabilities()["platforms"]
+
+    def is_handoff(platform: str) -> bool:
+        return not bool(platform_caps.get(platform, {}).get("auto_publish"))
+
     accounts: dict[str, SocialAccount | None] = {}
     for platform in payload.platforms:
-        if platform == "wechat" and settings.wechat_publish_mode == "manual":
+        if is_handoff(platform):
             accounts[platform] = await db.scalar(
                 select(SocialAccount)
                 .where(
@@ -92,7 +119,22 @@ async def create_publish_records(
     )
     for platform in payload.platforms:
         account = accounts[platform]
-        manual = platform == "wechat" and settings.wechat_publish_mode == "manual"
+        manual = is_handoff(platform)
+        if manual:
+            # 幂等：同一条视频+平台已有交接/已发布记录则复用，防重复点击刷看板计数
+            existing = await db.scalar(
+                select(PublishRecord)
+                .where(
+                    PublishRecord.agent_id == current_agent.id,
+                    PublishRecord.video_task_id == video.id,
+                    PublishRecord.platform == platform,
+                    PublishRecord.status.in_(("waiting_manual", "published")),
+                )
+                .order_by(PublishRecord.id.desc())
+            )
+            if existing is not None:
+                records.append(existing)
+                continue
         record = PublishRecord(
             video_task_id=video.id,
             agent_id=current_agent.id,
@@ -108,7 +150,9 @@ async def create_publish_records(
                     "thumbnail_url": video.thumbnail_url,
                     "title": payload.title,
                     "hashtags": hashtags,
-                    "instructions": "下载视频后前往视频号助手上传，并在完成后人工确认。",
+                    "creator_upload_url": PLATFORM_HANDOFF[platform]["creator_upload_url"],
+                    "platform_label": PLATFORM_HANDOFF[platform]["label"],
+                    "instructions": PLATFORM_HANDOFF[platform]["instructions"],
                 }
                 if manual
                 else {}
@@ -119,7 +163,8 @@ async def create_publish_records(
     await db.commit()
     for record in records:
         await db.refresh(record)
-        if record.status != "waiting_manual":
+        # waiting_manual 不投递；复用的 published 记录也不能再触发分发
+        if record.status not in ("waiting_manual", "published"):
             if not (scheduled_at and settings.task_mode == "celery"):
                 dispatch_publish(record.id, scheduled_at)
     return PublishBatchResponse(items=records)
@@ -131,13 +176,20 @@ async def list_publish_records(
     db: DatabaseSession,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
+    video_task_id: int | None = Query(default=None, ge=1),
+    record_status: str | None = Query(default=None, alias="status"),
 ) -> PublishListResponse:
-    clause = PublishRecord.agent_id == current_agent.id
-    total = await db.scalar(select(func.count(PublishRecord.id)).where(clause)) or 0
+    # 聊天页成片卡片刷新后恢复发布状态：GET /publish?video_task_id=N
+    clauses = [PublishRecord.agent_id == current_agent.id]
+    if video_task_id is not None:
+        clauses.append(PublishRecord.video_task_id == video_task_id)
+    if record_status:
+        clauses.append(PublishRecord.status == record_status)
+    total = await db.scalar(select(func.count(PublishRecord.id)).where(*clauses)) or 0
     items = (
         await db.scalars(
             select(PublishRecord)
-            .where(clause)
+            .where(*clauses)
             .order_by(PublishRecord.created_at.desc())
             .offset((page - 1) * page_size)
             .limit(page_size)

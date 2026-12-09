@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -13,13 +15,29 @@ from fastapi.staticfiles import StaticFiles
 from app.api.router import api_router
 from app.config import settings
 from app.database import create_schema
+from app.tasks.recovery import recover_orphan_tasks
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     if settings.auto_create_schema:
         await create_schema()
+    # inline 模式断点续跑：扫描被进程重启杀掉的 pending/processing 任务
+    recovery = asyncio.create_task(_guarded_recovery())
     yield
+    if not recovery.done():
+        recovery.cancel()
+
+
+async def _guarded_recovery() -> None:
+    try:
+        await recover_orphan_tasks()
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        logger.exception("startup task recovery failed")
 
 
 app = FastAPI(

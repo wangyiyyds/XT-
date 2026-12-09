@@ -90,7 +90,10 @@ async def test_knowledge_bases_are_isolated_between_agents(client):
 
     second_list = await client.get("/api/v1/knowledge-bases", headers=second_headers)
     assert second_list.status_code == 200
-    assert second_list.json()["total"] == 0
+    # 只要求看不到对方私有库；全局公共库（含素材库）本来就对所有人可见，
+    # 不能断言 total==0（用例间共享测试库，历史/并行用例可能已有全局库）
+    listed_ids = [item["id"] for item in second_list.json()["items"]]
+    assert knowledge_base_id not in listed_ids
 
     forbidden_topic = await client.post(
         "/api/v1/topics",

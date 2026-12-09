@@ -29,6 +29,8 @@ dependencies = [
   "alibabacloud-dysmsapi20170525>=3.1,<3.2",
   "alibabacloud-tea-openapi>=0.3,<0.4",
   "alibabacloud-tea-util>=0.3,<0.4",
+  "pymilvus>=2.5,<2.6",
+  "beautifulsoup4>=4.13,<4.14",
 ]
 
 [project.optional-dependencies]

@@ -7,6 +7,7 @@ from app.api.routes import (
     dashboard,
     interactions,
     knowledge_bases,
+    lexiang,
     personas,
     publishing,
     scripts,
@@ -28,6 +29,7 @@ api_router.include_router(personas.router)
 api_router.include_router(workspace.router)
 api_router.include_router(content_marketing.router)
 api_router.include_router(knowledge_bases.router)
+api_router.include_router(lexiang.router)
 api_router.include_router(topics.router)
 api_router.include_router(scripts.router)
 api_router.include_router(social_accounts.router)

@@ -9,6 +9,7 @@ from app.schemas import (
     ScriptSaveRequest,
     ScriptUpdateRequest,
 )
+from app.services.avatar_auto import maybe_auto_avatar
 
 
 router = APIRouter(prefix="/scripts", tags=["scripts"])
@@ -71,6 +72,9 @@ async def save_script(
     conversation.current_script_id = script.id
     await db.commit()
     await db.refresh(script)
+    if payload.status == "confirmed":
+        # 数字人自动合成（开关/配置/幂等均在服务层判断，失败不影响文案保存）
+        await maybe_auto_avatar(db, script, trigger="script_created_confirmed")
     return script
 
 
@@ -112,10 +116,13 @@ async def update_script(
     db: DatabaseSession,
 ) -> Script:
     script = await _get_owned_script(db, script_id, current_agent.id)
+    was_confirmed = script.status == "confirmed"
     script.title = payload.content.title
     script.content_json = payload.content.model_dump()
     script.total_duration = payload.content.total_duration
     script.status = payload.status
     await db.commit()
     await db.refresh(script)
+    if payload.status == "confirmed" and not was_confirmed:
+        await maybe_auto_avatar(db, script, trigger="script_confirmed")
     return script

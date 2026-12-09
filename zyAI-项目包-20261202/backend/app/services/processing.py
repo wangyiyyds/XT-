@@ -9,6 +9,7 @@ from app.database import SessionLocal
 from app.models import (
     Comment,
     DirectMessage,
+    PublishMetricSnapshot,
     PublishRecord,
     Script,
     SocialAccount,
@@ -33,6 +34,50 @@ def _safe_error(exc: Exception) -> str:
     if isinstance(exc, ExternalServiceError):
         return str(exc)[:1000]
     return "任务执行失败，请查看 Worker 日志"
+
+
+def _metric_int(metrics: dict, name: str) -> int:
+    value = metrics.get(name, 0)
+    if isinstance(value, bool):
+        return 0
+    if isinstance(value, (int, float, str)) and str(value).isdigit():
+        return int(value)
+    return 0
+
+
+async def record_metric_snapshot(
+    db,
+    record: PublishRecord,
+    *,
+    source: str,
+    captured_at: datetime,
+) -> bool:
+    """Append an interaction-metrics snapshot; skip if identical to the latest point."""
+    latest = await db.scalar(
+        select(PublishMetricSnapshot)
+        .where(PublishMetricSnapshot.publish_record_id == record.id)
+        .order_by(
+            PublishMetricSnapshot.captured_at.desc(),
+            PublishMetricSnapshot.id.desc(),
+        )
+        .limit(1)
+    )
+    metrics = record.metrics_json or {}
+    values = {key: _metric_int(metrics, key) for key in ("views", "likes", "comments", "shares")}
+    if latest is not None and all(getattr(latest, key) == value for key, value in values.items()):
+        return False
+    db.add(
+        PublishMetricSnapshot(
+            publish_record_id=record.id,
+            agent_id=record.agent_id,
+            platform=record.platform,
+            source=source,
+            captured_at=captured_at,
+            **values,
+        )
+    )
+    await db.flush()
+    return True
 
 
 async def process_video_task(task_id: int) -> None:
@@ -122,7 +167,15 @@ async def process_video_task(task_id: int) -> None:
                     },
                 )
             )
+            temp_keys = list((task.settings_json or {}).get("dh_temp_object_keys") or [])
             await db.commit()
+        # 数字人临时公网素材：成片完成后立即删除，缩小暴露窗口
+        # （失败任务不删，续跑/重投时火山可能回拉；残留由 OSS 生命周期兜底）
+        for key in temp_keys:
+            try:
+                await storage_service.delete_object(key)
+            except Exception:
+                pass
     except Exception as exc:
         async with SessionLocal() as db:
             task = await db.get(VideoTask, task_id)
@@ -216,6 +269,9 @@ async def process_publish_record(record_id: int) -> None:
                 "likes": int(initial.get("like_count") or 0),
                 "comments": int(initial.get("comment_count") or 0),
             }
+            await record_metric_snapshot(
+                db, record, source="publish", captured_at=record.published_at
+            )
             db.add(
                 UsageLog(
                     agent_id=agent_id,
@@ -265,11 +321,13 @@ async def sync_interactions() -> dict[str, int]:
                 adapter = get_platform_adapter(account.platform, credentials)
                 metrics = await adapter.get_video_metrics(str(record.platform_video_id))
                 if metrics:
+                    now = datetime.now(timezone.utc)
                     record.metrics_json = {
                         **record.metrics_json,
                         **metrics,
-                        "last_synced_at": datetime.now(timezone.utc).isoformat(),
+                        "last_synced_at": now.isoformat(),
                     }
+                    await record_metric_snapshot(db, record, source="sync", captured_at=now)
                     if not bool(metrics.get("pending_review", False)):
                         record.status = "published"
                 incoming = await adapter.get_comments(str(record.platform_video_id))

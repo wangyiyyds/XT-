@@ -312,18 +312,33 @@ class TokenResponse(BaseModel):
     user: AgentResponse
 
 
+# general/enterprise/high_frequency_copy/compliance 为平台既有分类；
+# pain_point/cognition/trend/case/brand 对应需求文档的五大素材库（按视频类型自动路由检索，见 services/video_materials.py）
+KnowledgeBaseCategory = Literal[
+    "general",
+    "enterprise",
+    "high_frequency_copy",
+    "compliance",
+    "pain_point",
+    "cognition",
+    "trend",
+    "case",
+    "brand",
+]
+
+
 class KnowledgeBaseCreateRequest(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=500)
     scope: Literal["private", "global"] = "private"
-    category: Literal["general", "enterprise", "high_frequency_copy", "compliance"] = "general"
+    category: KnowledgeBaseCategory = "general"
     is_default: bool = False
 
 
 class KnowledgeBaseUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=500)
-    category: Literal["general", "enterprise", "high_frequency_copy", "compliance"] | None = None
+    category: KnowledgeBaseCategory | None = None
     is_default: bool | None = None
 
 
@@ -336,7 +351,7 @@ class KnowledgeBaseResponse(BaseModel):
     status: str
     revision: int = 1
     scope: Literal["private", "global"] = "private"
-    category: Literal["general", "enterprise", "high_frequency_copy", "compliance"] = "general"
+    category: KnowledgeBaseCategory = "general"
     is_default: bool = False
     inherited: bool = False
     availability_status: Literal["empty", "processing", "ready", "partially_ready", "failed"] = (
@@ -750,6 +765,55 @@ class KnowledgeDocumentListResponse(BaseModel):
     total: int
 
 
+class LexiangSpaceResponse(BaseModel):
+    space_id: str
+    name: str
+
+
+class LexiangCredentialsTestResponse(BaseModel):
+    configured: bool
+    token_ok: bool
+    spaces_count: int
+
+
+class LexiangBindingCreateRequest(BaseModel):
+    space_id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=100)
+    knowledge_base_id: int | None = None
+
+
+class LexiangBindingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    space_id: str
+    space_name: str
+    team_id: str
+    knowledge_base_id: int
+    status: str
+    sync_state: str
+    last_mode: str
+    last_sync_at: datetime | None
+    last_success_at: datetime | None
+    watermark_at: datetime | None
+    last_error: str | None
+    stats_json: dict
+
+
+class LexiangBindingListResponse(BaseModel):
+    items: list[LexiangBindingResponse]
+    total: int
+
+
+class LexiangSyncRequest(BaseModel):
+    mode: Literal["incremental", "full"] = "incremental"
+
+
+class LexiangSyncTriggerResponse(BaseModel):
+    task_ref: str
+    message: str
+
+
 class TopicCreateRequest(BaseModel):
     raw_input: str = Field(min_length=2, max_length=2000)
     source: Literal["manual", "hotspot", "ai_suggest"] = "manual"
@@ -814,6 +878,8 @@ class TopicResponse(BaseModel):
     source: str
     raw_input: str
     status: str
+    # 是否已开工（存在会话或文案）：内容界面据此过滤未使用的每日推荐
+    in_use: bool = False
     candidates_json: list[dict]
     knowledge_base_ids_json: list[int] = Field(default_factory=list)
     knowledge_usage_json: dict = Field(default_factory=dict)
@@ -833,6 +899,8 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     conversation_id: int | None = None
     generation_type: Literal["chat", "script"] | None = None
+    # 按钮显式意图（免打暗号）；不带时仍走口语词库匹配兜底
+    intent: Literal["confirm", "regen", "over_budget"] | None = None
 
 
 class ConversationResponse(BaseModel):
@@ -906,7 +974,9 @@ class ScriptListResponse(BaseModel):
 class VideoTaskCreateRequest(BaseModel):
     script_id: int
     voice_type: Literal["female_warm", "male_deep", "news_anchor", "lively_young"] = "female_warm"
-    video_provider: Literal["classic", "seedance_2", "gemini_omni", "happyhorse"] = "classic"
+    video_provider: Literal[
+        "classic", "seedance_2", "gemini_omni", "happyhorse", "volc_avatar"
+    ] = "classic"
     aspect_ratio: Literal["9:16", "16:9"] = "9:16"
     duration: int | None = Field(default=None, ge=3, le=15)
     paid_confirmed: bool = False
@@ -915,9 +985,12 @@ class VideoTaskCreateRequest(BaseModel):
 
 
 class VideoQuoteRequest(BaseModel):
-    video_provider: Literal["classic", "seedance_2", "gemini_omni", "happyhorse"]
+    video_provider: Literal[
+        "classic", "seedance_2", "gemini_omni", "happyhorse", "volc_avatar"
+    ]
     aspect_ratio: Literal["9:16", "16:9"] = "9:16"
-    duration: int = Field(ge=3, le=15)
+    # 上限放宽到 300 秒以覆盖数字人（按文案口播时长计价）；各供应商合法区间由服务端校验
+    duration: int = Field(ge=3, le=300)
 
 
 class VideoQuoteResponse(BaseModel):
@@ -1152,6 +1225,63 @@ class UsageResponse(BaseModel):
     used_quota: int
 
 
+class MetricValues(BaseModel):
+    views: int
+    likes: int
+    comments: int
+    shares: int
+
+
+class PublishMetricItem(BaseModel):
+    record_id: int
+    title: str
+    platform: str
+    platform_video_url: str | None = None
+    status: str
+    published_at: datetime | None = None
+    last_synced_at: datetime | None = None
+    has_error: bool = False
+    snapshot_count: int = 0
+    latest: MetricValues
+    delta: MetricValues | None = None
+
+
+class PublishMetricListResponse(BaseModel):
+    items: list[PublishMetricItem]
+    total: int
+    page: int
+    page_size: int
+    data_mode: Literal["live", "empty"]
+
+
+class MetricTrendPoint(BaseModel):
+    captured_at: datetime
+    source: str
+    views: int
+    likes: int
+    comments: int
+    shares: int
+
+
+class MetricTrendResponse(BaseModel):
+    record_id: int
+    title: str
+    platform: str
+    platform_video_url: str | None = None
+    status: str
+    published_at: datetime | None = None
+    last_synced_at: datetime | None = None
+    snapshot_total: int
+    range: Literal["today", "7d", "30d", "all"]
+    items: list[MetricTrendPoint]
+
+
+class MaterialImportResponse(BaseModel):
+    document_id: int
+    knowledge_base_id: int
+    created: bool
+
+
 class RouteStageResponse(BaseModel):
     key: Literal["topic", "script", "video", "publish", "interaction"]
     label: str
@@ -1163,9 +1293,26 @@ class AttentionTaskResponse(BaseModel):
     id: str
     title: str
     stage: str
-    state: Literal["current", "waiting", "blocked"]
+    state: Literal["current", "waiting", "blocked", "completed"]
     status_text: str
     route: str
+
+
+class DailyTopicItemResponse(BaseModel):
+    topic_id: int
+    title: str
+    angle: str = ""
+    status: str
+    published: bool = False
+
+
+class DailyTopicsResponse(BaseModel):
+    date: str
+    weekday: int
+    video_type: str
+    goal: str
+    generated: bool
+    items: list[DailyTopicItemResponse] = Field(default_factory=list)
 
 
 class WorkspaceSummaryResponse(BaseModel):
@@ -1173,3 +1320,4 @@ class WorkspaceSummaryResponse(BaseModel):
     attention_tasks: list[AttentionTaskResponse]
     latest_topic: TopicResponse | None = None
     is_first_use: bool
+    daily_topics: DailyTopicsResponse | None = None

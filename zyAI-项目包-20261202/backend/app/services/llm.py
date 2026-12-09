@@ -226,6 +226,20 @@ class BaseLLMProvider(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    async def suggest_daily_topics(
+        self,
+        *,
+        video_type: str,
+        goal: str,
+        narrative: str = "",
+        knowledge_context: str = "",
+        exclude_titles: list[str] | None = None,
+        seed: str = "",
+        count: int = 3,
+    ) -> list[dict[str, str]]:
+        raise NotImplementedError
+
+    @abstractmethod
     async def stream_chat(
         self,
         topic_title: str,
@@ -275,6 +289,36 @@ class MockLLMProvider(BaseLLMProvider):
             {"title": f"{seed}：普通人最该关注的 5 个信号", "angle": "从受众利益出发提炼行动建议"},
             {"title": f"{seed}：容易被忽略的另一面", "angle": "采用反常识切入，补充必要边界"},
         ]
+
+    async def suggest_daily_topics(
+        self,
+        *,
+        video_type: str,
+        goal: str,
+        narrative: str = "",
+        knowledge_context: str = "",
+        exclude_titles: list[str] | None = None,
+        seed: str = "",
+        count: int = 3,
+    ) -> list[dict[str, str]]:
+        # 标题内嵌日期种子，保证逐日不同，不与近 7 天去重逻辑互杀
+        angles = [
+            "从真实场景切入，点出客户最常见的困扰",
+            "用一组对比数据呈现观念转变的契机",
+            "以一个可复制的小方法收尾，引导下一步行动",
+            "借近期变化说明为什么现在值得行动",
+            "从家长/学员视角讲清选择逻辑",
+        ]
+        used = {str(item or "").strip() for item in (exclude_titles or [])}
+        items: list[dict[str, str]] = []
+        index = 0
+        while len(items) < count and index < len(angles):
+            title = f"{seed}｜{video_type}演示选题{index + 1}".strip("｜")
+            index += 1
+            if title in used:
+                continue
+            items.append({"title": title, "angle": angles[index - 1]})
+        return items
 
     async def stream_chat(
         self,
@@ -428,6 +472,54 @@ class QwenLLMProvider(BaseLLMProvider):
         return [
             {"title": str(item["title"])[:200], "angle": str(item["angle"])[:500]}
             for item in items[:5]
+        ]
+
+    async def suggest_daily_topics(
+        self,
+        *,
+        video_type: str,
+        goal: str,
+        narrative: str = "",
+        knowledge_context: str = "",
+        exclude_titles: list[str] | None = None,
+        seed: str = "",
+        count: int = 3,
+    ) -> list[dict[str, str]]:
+        exclusions = [str(item or "").strip() for item in (exclude_titles or []) if str(item or "").strip()]
+        exclusion_block = (
+            "\n严禁与下列近期已用标题相同或近似：\n" + "\n".join(f"- {item}" for item in exclusions)
+            if exclusions
+            else ""
+        )
+        knowledge_block = (
+            f"\n\n{KNOWLEDGE_INSTRUCTIONS}\n\n代理知识库参考资料：\n{knowledge_context}"
+            if knowledge_context
+            else "\n\n当前没有可用的知识库资料，请基于该类型短视频的行业常识生成，不得虚构具体校名、人名与数据。"
+        )
+        content = await self._completion(
+            [
+                {"role": "system", "content": self.system_prompt},
+                {
+                    "role": "user",
+                    "content": (
+                        f"今天是 {seed}，按短直联动内容矩阵，今日视频类型为：{video_type}（目标：{goal}）。"
+                        + (f"该类型叙事规范：{narrative}" if narrative else "")
+                        + f"请为职业教育招生场景生成 {count} 个互不重复、可直接开机的短视频选题，"
+                        f"须严格符合该类型的叙事目的。{exclusion_block}{knowledge_block}\n"
+                        '只输出 JSON 数组，每项包含 "title"（不超过 30 字，口语化）与 "angle"（一句话切入角度）。'
+                    ),
+                },
+            ],
+            response_format={"type": "json_object"},
+        )
+        parsed = _load_json_content(content)
+        items = parsed.get("items", parsed) if isinstance(parsed, dict) else parsed
+        if not isinstance(items, list):
+            raise ValueError("模型选题结果不是数组")
+        return [
+            {"title": str(item["title"])[:200], "angle": str(item.get("angle", ""))[:500]}
+            for item in items[:count]
+            if isinstance(item, dict) and item.get("title")
         ]
 
     async def stream_chat(

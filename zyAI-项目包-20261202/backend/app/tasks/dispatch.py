@@ -46,3 +46,41 @@ def dispatch_sync() -> str:
 
     asyncio.create_task(sync_interactions())
     return "inline-sync"
+
+
+def dispatch_daily_topic_generation(agent_id: int, force: bool = True) -> str:
+    from app.services.daily_topics import generate_daily_topics_for_agent
+    from app.tasks.daily_topics import generate_daily_topics_for_agent_task
+
+    if settings.task_mode == "celery":
+        result = generate_daily_topics_for_agent_task.delay(agent_id, force)
+        return str(result.id)
+
+    async def _inline() -> None:
+        # HTTP 请求会话内不能跑 run_async（会 dispose 全局 engine），任务自开会话
+        from app.database import SessionLocal
+
+        async with SessionLocal() as db:
+            await generate_daily_topics_for_agent(db, agent_id, force=force)
+
+    asyncio.create_task(_inline())
+    return f"inline-daily-topics-{agent_id}"
+
+
+def dispatch_lexiang_sync(binding_id: int, mode: str = "incremental") -> str:
+    from app.services.lexiang_sync import sync_binding
+    from app.tasks.lexiang import sync_lexiang_source
+
+    if settings.task_mode == "celery":
+        result = sync_lexiang_source.delay(binding_id, mode)
+        return str(result.id)
+
+    async def _inline() -> None:
+        # HTTP 请求会话内不能跑 run_async（会 dispose 全局 engine），任务自开会话
+        from app.database import SessionLocal
+
+        async with SessionLocal() as db:
+            await sync_binding(db, binding_id, mode=mode)
+
+    asyncio.create_task(_inline())
+    return f"inline-lexiang-sync-{binding_id}"

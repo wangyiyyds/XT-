@@ -45,7 +45,14 @@ async def quote_video_task(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="所选模型尚未完成服务端配置",
         )
-    if payload.duration not in provider.get("durations", []):
+    if payload.video_provider == "volc_avatar":
+        # 数字人时长按文案口播实际秒数计价（3~300 秒），不受固定档位限制
+        if not 3 <= payload.duration <= 300:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="数字人报价时长需在 3~300 秒之间",
+            )
+    elif payload.duration not in provider.get("durations", []):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"所选模型不支持 {payload.duration} 秒时长",
@@ -92,6 +99,16 @@ async def create_video_task(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"所选视频模型尚未配置完整：{missing}",
         )
+    script = await db.scalar(
+        select(Script).where(
+            Script.id == payload.script_id,
+            Script.agent_id == current_agent.id,
+        )
+    )
+    if script is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="方案不存在")
+    if script.status != "confirmed":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="请先确认方案")
     duration = payload.duration
     if payload.video_provider == "classic":
         if payload.aspect_ratio != "9:16":
@@ -101,15 +118,19 @@ async def create_video_task(
             )
         duration = None
     else:
-        supported_durations = (
-            provider_capability.get("durations", []) if provider_capability else []
-        )
-        duration = duration or (supported_durations[0] if supported_durations else 5)
-        if duration not in supported_durations:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"所选模型不支持 {duration} 秒时长",
+        if payload.video_provider == "volc_avatar":
+            # 数字人口播时长由文案实际秒数决定，不选固定档
+            duration = script.total_duration
+        else:
+            supported_durations = (
+                provider_capability.get("durations", []) if provider_capability else []
             )
+            duration = duration or (supported_durations[0] if supported_durations else 5)
+            if duration not in supported_durations:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"所选模型不支持 {duration} 秒时长",
+                )
         if payload.aspect_ratio not in provider_capability.get("aspect_ratios", []):
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -139,16 +160,6 @@ async def create_video_task(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=str(exc),
             ) from exc
-    script = await db.scalar(
-        select(Script).where(
-            Script.id == payload.script_id,
-            Script.agent_id == current_agent.id,
-        )
-    )
-    if script is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="方案不存在")
-    if script.status != "confirmed":
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="请先确认方案")
     active = await db.scalar(
         select(VideoTask.id).where(
             VideoTask.script_id == script.id,

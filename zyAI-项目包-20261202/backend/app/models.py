@@ -260,7 +260,15 @@ class KnowledgeBase(TimestampMixin, Base):
 
 class KnowledgeDocument(TimestampMixin, Base):
     __tablename__ = "knowledge_documents"
-    __table_args__ = (Index("ix_knowledge_documents_owner_base", "agent_id", "knowledge_base_id"),)
+    __table_args__ = (
+        Index("ix_knowledge_documents_owner_base", "agent_id", "knowledge_base_id"),
+        UniqueConstraint("external_source", "external_id", name="uq_knowledge_documents_external"),
+        Index(
+            "ix_knowledge_documents_external",
+            "knowledge_base_id",
+            "external_source",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
     knowledge_base_id: Mapped[int] = mapped_column(
@@ -277,6 +285,13 @@ class KnowledgeDocument(TimestampMixin, Base):
     error_message: Mapped[str | None] = mapped_column(Text)
     char_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # 外部数据源（腾讯乐享）同步标识；平台自建文档固定 external_source=""、external_id=NULL
+    # （NULL 不参与唯一约束，手工文档不会互相撞 uq_knowledge_documents_external）
+    external_source: Mapped[str] = mapped_column(String(20), default="", nullable=False)
+    external_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    external_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     knowledge_base: Mapped[KnowledgeBase] = relationship(back_populates="documents")
     chunks: Mapped[list[KnowledgeChunk]] = relationship(
@@ -316,6 +331,37 @@ class KnowledgeChunk(Base):
     document: Mapped[KnowledgeDocument] = relationship(back_populates="chunks")
 
 
+class LexiangSource(TimestampMixin, Base):
+    """腾讯乐享知识库(space)与平台知识库的绑定关系及同步游标。"""
+
+    __tablename__ = "lexiang_sources"
+    __table_args__ = (UniqueConstraint("space_id", name="uq_lexiang_sources_space_id"),)
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    space_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    team_id: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    space_name: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    knowledge_base_id: Mapped[int] = mapped_column(
+        ForeignKey("knowledge_bases.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    created_by_agent_id: Mapped[int | None] = mapped_column(
+        ForeignKey("agents.id", ondelete="SET NULL"), nullable=True
+    )
+    status: Mapped[str] = mapped_column(String(20), default="active", index=True, nullable=False)
+    # sync_state=running 即同步乐观锁：原子 UPDATE 抢占，beat 定时与手动触发互斥
+    sync_state: Mapped[str] = mapped_column(String(20), default="idle", index=True, nullable=False)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_mode: Mapped[str] = mapped_column(String(20), default="incremental", nullable=False)
+    watermark_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    stats_json: Mapped[dict[str, Any]] = mapped_column(
+        JSON_TYPE, default=dict, nullable=False
+    )
+
+    knowledge_base: Mapped[KnowledgeBase] = relationship()
+
+
 class Topic(TimestampMixin, Base):
     __tablename__ = "topics"
 
@@ -336,6 +382,8 @@ class Topic(TimestampMixin, Base):
     knowledge_usage_json: Mapped[dict[str, Any]] = mapped_column(
         JSON_TYPE, default=dict, nullable=False
     )
+    task_date: Mapped[date | None] = mapped_column(Date, index=True, nullable=True)
+    video_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     agent: Mapped[Agent] = relationship(back_populates="topics")
     conversations: Mapped[list[Conversation]] = relationship(back_populates="topic")
@@ -347,6 +395,22 @@ class Topic(TimestampMixin, Base):
         uselist=False,
         lazy="selectin",
     )
+
+
+class DailyTopicClaim(TimestampMixin, Base):
+    """当日生成占位锁：定时批与页面懒生成并发时，只允许一方真正出题。"""
+
+    __tablename__ = "daily_topic_claims"
+    __table_args__ = (
+        UniqueConstraint("agent_id", "task_date", name="uq_daily_topic_claims_agent_date"),
+    )
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    agent_id: Mapped[int] = mapped_column(
+        ForeignKey("agents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    task_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    topic_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 
 class Conversation(TimestampMixin, Base):
@@ -1006,6 +1070,37 @@ class PublishRecord(Base):
     manual_handoff_json: Mapped[dict[str, Any]] = mapped_column(
         JSON_TYPE, default=dict, nullable=False
     )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+
+class PublishMetricSnapshot(Base):
+    __tablename__ = "publish_metric_snapshots"
+    __table_args__ = (
+        CheckConstraint(
+            "views >= 0 AND likes >= 0 AND comments >= 0 AND shares >= 0",
+            name="ck_metric_snapshot_non_negative",
+        ),
+        Index("ix_metric_snapshots_publish_record_id", "publish_record_id"),
+        Index("ix_metric_snapshots_agent_id", "agent_id"),
+        Index("ix_metric_snapshots_record_captured", "publish_record_id", "captured_at"),
+    )
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    publish_record_id: Mapped[int] = mapped_column(
+        ForeignKey("publish_records.id", ondelete="CASCADE"), nullable=False
+    )
+    agent_id: Mapped[int] = mapped_column(
+        ForeignKey("agents.id", ondelete="CASCADE"), nullable=False
+    )
+    platform: Mapped[str] = mapped_column(String(20), nullable=False)
+    views: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    likes: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    comments: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    shares: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    source: Mapped[str] = mapped_column(String(10), default="sync", nullable=False)
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )

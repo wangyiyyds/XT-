@@ -16,6 +16,7 @@ from app.schemas import (
     CommentResponse,
     DirectMessageResponse,
     DirectMessageSendRequest,
+    MaterialImportResponse,
     MessageConversationResponse,
     MessageResponse,
     MessageThreadListResponse,
@@ -28,6 +29,10 @@ from app.services.errors import ExternalServiceError, IntegrationNotConfigured
 from app.services.llm import get_llm_provider
 from app.services.platforms import get_platform_adapter
 from app.services.platforms.base import AccountCredentials
+from app.services.video_materials import (
+    PAIN_POINT_MISSING_DETAIL,
+    import_interaction_as_pain_point,
+)
 from app.tasks.dispatch import dispatch_sync
 
 
@@ -295,5 +300,49 @@ async def trigger_interaction_sync(current_agent: CurrentAgent) -> MessageRespon
     raise HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         detail="生产环境必须使用 Celery 执行同步任务",
+    )
+
+
+@router.post("/comments/{comment_id}/import-pain-point", response_model=MaterialImportResponse)
+async def import_comment_as_pain_point(
+    comment_id: int,
+    current_agent: CurrentAgent,
+    db: DatabaseSession,
+) -> MaterialImportResponse:
+    """把一条真实客户评论存为「客户痛点库」素材（System Prompt V3.0 第六部分：痛点库需持续录入）。"""
+    comment = await _owned_comment(db, comment_id, current_agent.id)
+    try:
+        document, created = await import_interaction_as_pain_point(db, kind="comment", source_obj=comment)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    await db.commit()
+    return MaterialImportResponse(
+        document_id=document.id, knowledge_base_id=document.knowledge_base_id, created=created
+    )
+
+
+@router.post("/messages/{message_id}/import-pain-point", response_model=MaterialImportResponse)
+async def import_message_as_pain_point(
+    message_id: int,
+    current_agent: CurrentAgent,
+    db: DatabaseSession,
+) -> MaterialImportResponse:
+    """把一条客户私信（仅 incoming）存为痛点素材；自己发出的回复不算客户问题。"""
+    message = await db.scalar(
+        select(DirectMessage).where(
+            DirectMessage.id == message_id, DirectMessage.agent_id == current_agent.id
+        )
+    )
+    if message is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="私信不存在")
+    if message.direction != "incoming":
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="仅客户发来的私信可入库")
+    try:
+        document, created = await import_interaction_as_pain_point(db, kind="dm", source_obj=message)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    await db.commit()
+    return MaterialImportResponse(
+        document_id=document.id, knowledge_base_id=document.knowledge_base_id, created=created
     )
 

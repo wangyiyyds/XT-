@@ -52,8 +52,11 @@ def test_capabilities_report_missing_names(monkeypatch) -> None:
     monkeypatch.setattr(settings, "tts_access_key", "")
     monkeypatch.setattr(settings, "tts_secret_key", "")
     monkeypatch.setattr(settings, "tts_app_key", "")
+    # 注意：video.configured 是全部 provider 的聚合值，本机 .env 配了任意一家
+    # （火山/百炼/方舟）都会为 True；本测试断言的是经典链路 → 按 provider 断言才环境无关
     capabilities = get_capabilities()
-    assert capabilities["video"]["configured"] is False
+    classic = next(p for p in capabilities["video"]["providers"] if p["id"] == "classic")
+    assert classic["configured"] is False
     assert "TTS_ACCESS_KEY" in capabilities["video"]["missing"]
     assert "TTS_SECRET_KEY" in capabilities["video"]["missing"]
 
@@ -306,3 +309,124 @@ async def test_video_task_and_manual_wechat_publish_api(client, monkeypatch) -> 
     record = published.json()["items"][0]
     assert record["status"] == "waiting_manual"
     assert record["manual_handoff_json"]["video_url"] == "https://media.test/video.mp4"
+
+
+async def _completed_video_task(client, headers: dict, monkeypatch) -> int:
+    """走 topic→chat→script→confirm→video-task 全链路并把任务改成 completed。"""
+    topic = await client.post(
+        "/api/v1/topics",
+        json={"raw_input": "一键发布回归选题", "source": "manual"},
+        headers=headers,
+    )
+    chat = await client.post(
+        f"/api/v1/topics/{topic.json()['id']}/chat",
+        json={"message": "生成15秒的视频方案"},
+        headers=headers,
+    )
+    script_event = next(
+        json.loads(line.removeprefix("data: "))
+        for line in chat.text.splitlines()
+        if line.startswith("data: ") and '"type": "script"' in line
+    )
+    scripts = await client.get("/api/v1/scripts", headers=headers)
+    script = scripts.json()["items"][0]
+    confirmed = await client.put(
+        f"/api/v1/scripts/{script['id']}",
+        json={"content": script_event["content"], "status": "confirmed"},
+        headers=headers,
+    )
+    assert confirmed.status_code == 200
+    monkeypatch.setattr(
+        "app.api.routes.video_tasks.get_capabilities",
+        lambda: {"video": {"configured": True}},
+    )
+    monkeypatch.setattr("app.api.routes.video_tasks.dispatch_video", lambda task_id: f"test-{task_id}")
+    created = await client.post(
+        "/api/v1/video-tasks",
+        json={"script_id": script["id"], "voice_type": "female_warm"},
+        headers=headers,
+    )
+    assert created.status_code == 201, created.text
+    task_id = created.json()["id"]
+    async with SessionLocal() as db:
+        task = await db.get(VideoTask, task_id)
+        assert task is not None
+        task.status = "completed"
+        task.progress = 100
+        task.video_url = "https://media.test/video.mp4"
+        task.thumbnail_url = "https://media.test/cover.jpg"
+        task.video_object_key = "videos/test/video.mp4"
+        task.thumbnail_object_key = "videos/test/cover.jpg"
+        await db.commit()
+    return task_id
+
+
+async def test_one_click_handoff_publish_all_platforms(client, monkeypatch) -> None:
+    """无平台凭证时三平台都走手动交接（拉起发布页），不要求绑定账号且幂等。"""
+    auth = await register_user(client, "13800000903")
+    headers = {"Authorization": f"Bearer {auth['access_token']}"}
+    task_id = await _completed_video_task(client, headers, monkeypatch)
+    monkeypatch.setattr(
+        "app.api.routes.publishing.get_capabilities",
+        lambda: {"platforms": {}},
+    )
+    payload = {
+        "video_task_id": task_id,
+        "platforms": ["douyin", "kuaishou", "wechat"],
+        "title": "明天照这三步做",
+        "hashtags": ["AI求职"],
+    }
+    published = await client.post("/api/v1/publish", json=payload, headers=headers)
+    assert published.status_code == 201, published.text
+    items = published.json()["items"]
+    assert len(items) == 3
+    for item in items:
+        assert item["status"] == "waiting_manual"
+        assert item["social_account_id"] is None
+        handoff = item["manual_handoff_json"]
+        assert handoff["video_url"] == "https://media.test/video.mp4"
+        assert handoff["creator_upload_url"].startswith("https://")
+        assert handoff["platform_label"] in {"抖音", "快手", "视频号"}
+        assert handoff["hashtags"] == "#AI求职"
+
+    douyin = next(i for i in items if i["platform"] == "douyin")
+    done = await client.post(f"/api/v1/publish/{douyin['id']}/manual-complete", headers=headers)
+    assert done.status_code == 200, done.text
+    assert done.json()["status"] == "published"
+    assert done.json()["published_at"]
+
+    # 重复提交不新建：抖音复用已发布记录，其余复用 waiting_manual
+    again = await client.post("/api/v1/publish", json=payload, headers=headers)
+    assert again.status_code == 201, again.text
+    by_platform = {i["platform"]: i for i in again.json()["items"]}
+    assert by_platform["douyin"]["id"] == douyin["id"]
+    kuaishou_id = next(i["id"] for i in items if i["platform"] == "kuaishou")
+    assert by_platform["kuaishou"]["id"] == kuaishou_id
+
+    listed = await client.get(f"/api/v1/publish?video_task_id={task_id}", headers=headers)
+    assert listed.json()["total"] == 3
+    filtered = await client.get(
+        f"/api/v1/publish?video_task_id={task_id}&status=published", headers=headers
+    )
+    assert filtered.json()["total"] == 1
+    assert filtered.json()["items"][0]["platform"] == "douyin"
+    empty = await client.get("/api/v1/publish?video_task_id=99999999", headers=headers)
+    assert empty.json()["total"] == 0
+
+
+async def test_publish_still_requires_account_when_auto_configured(client, monkeypatch) -> None:
+    """守向后兼容：平台开通了自动发布却没绑账号 → 依旧 409。"""
+    auth = await register_user(client, "13800000904")
+    headers = {"Authorization": f"Bearer {auth['access_token']}"}
+    task_id = await _completed_video_task(client, headers, monkeypatch)
+    monkeypatch.setattr(
+        "app.api.routes.publishing.get_capabilities",
+        lambda: {"platforms": {"douyin": {"auto_publish": True}}},
+    )
+    resp = await client.post(
+        "/api/v1/publish",
+        json={"video_task_id": task_id, "platforms": ["douyin"], "title": "自动发布", "hashtags": []},
+        headers=headers,
+    )
+    assert resp.status_code == 409
+    assert "请先绑定" in resp.json()["detail"]

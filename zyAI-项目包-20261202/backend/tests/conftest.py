@@ -13,6 +13,14 @@ os.environ["SMS_PROVIDER"] = "console"
 os.environ["LLM_PROVIDER"] = "mock"
 os.environ["JWT_SECRET"] = "test-secret-with-at-least-thirty-two-characters"
 os.environ["SENSITIVE_CONFIG_PASSWORD"] = "TestSensitiveConfig123!"
+# 数字人自动合成会真实计费/外呼，测试进程内一律关闭（专项用例自行 monkeypatch 打开）
+os.environ["VOLC_AVATAR_AUTO"] = "false"
+os.environ["VOLC_ACCESS_KEY"] = ""
+os.environ["VOLC_SECRET_KEY"] = ""
+os.environ["VOLC_AVATAR_CNY_PER_SECOND"] = ""
+os.environ["VOLC_TTS_API_KEY"] = ""
+# 测试进程永远用本地存储，杜绝真实 OSS 写删
+os.environ["STORAGE_PROVIDER"] = "local"
 
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402

@@ -1,17 +1,25 @@
 from __future__ import annotations
 
+import logging
 import math
 import re
+import time
 import uuid
 from io import BytesIO
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from pypdf import PdfReader
 
+from app.config import settings
 from app.models import KnowledgeBase, KnowledgeChunk, KnowledgeDocument
+from app.services.embeddings import embed_texts
+from app.services.vector_store import VectorRow, upsert_document_vectors
+
+
+logger = logging.getLogger(__name__)
 
 
 MAX_CHUNK_CHARS = 900
@@ -19,6 +27,9 @@ CHUNK_OVERLAP_CHARS = 120
 MAX_RETRIEVAL_CHUNKS = 8
 MAX_CONTEXT_CHARS = 6_000
 MAX_COMPLIANCE_CONTEXT_CHARS = 30_000
+# 向量路候选数与 RRF 融合常数（RRF 对两路分数量纲差异免疫，优于归一化加权和）
+VECTOR_TOP_K = 16
+RRF_K = 60
 
 
 @dataclass(slots=True)
@@ -85,6 +96,73 @@ def extract_pdf_text(content: bytes) -> str:
     return extracted
 
 
+async def rebuild_chunks(db: AsyncSession, document: KnowledgeDocument) -> int:
+    """Rebuild a document's chunk rows (delete-then-create). Returns chunk count.
+
+    纯服务层函数：HTTP 路由与乐享同步共用，空内容返回 0（由调用方决定报错语义）。
+    调用方负责 flush/commit；同事务内旧 chunk 会被删除。
+    """
+    await db.execute(
+        delete(KnowledgeChunk).where(
+            KnowledgeChunk.knowledge_document_id == document.id,
+            KnowledgeChunk.agent_id == document.agent_id,
+        )
+    )
+    chunks = chunk_document(document.content)
+    document.char_count = len(document.content)
+    document.chunk_count = len(chunks)
+    if not chunks:
+        return 0
+    for index, content in enumerate(chunks):
+        db.add(
+            KnowledgeChunk(
+                knowledge_base_id=document.knowledge_base_id,
+                knowledge_document_id=document.id,
+                agent_id=document.agent_id,
+                chunk_index=index,
+                content=content,
+                char_count=len(content),
+            )
+        )
+    document.status = "ready"
+    document.error_message = None
+    return len(chunks)
+
+
+async def vectorize_document(db: AsyncSession, document: KnowledgeDocument) -> int:
+    """Embed the document's chunks and upsert them into the vector store. Returns vector count.
+
+    调用方负责 best-effort 容错（如 lexiang_sync 的 vectors_failed 计数）；
+    `settings.vector_ready` 为 False 时应直接跳过，由调用方判断。
+    原为乐享同步私有实现，评论入痛点库与 admin 手工文档共用后上移至此。
+    """
+    chunks = (
+        await db.scalars(
+            select(KnowledgeChunk)
+            .where(KnowledgeChunk.knowledge_document_id == document.id)
+            .order_by(KnowledgeChunk.chunk_index.asc())
+        )
+    ).all()
+    if not chunks:
+        return 0
+    vectors = await embed_texts([chunk.content for chunk in chunks], text_type="document")
+    rows = [
+        VectorRow(
+            chunk_id=chunk.id,
+            agent_id=chunk.agent_id,
+            knowledge_base_id=chunk.knowledge_base_id,
+            knowledge_document_id=document.id,
+            chunk_index=chunk.chunk_index,
+            source=document.source_type,
+            title=document.title,
+            content=chunk.content,
+            embedding=vector,
+        )
+        for chunk, vector in zip(chunks, vectors)
+    ]
+    return await upsert_document_vectors(rows)
+
+
 def _search_terms(text: str) -> set[str]:
     lowered = text.lower()
     terms = {
@@ -149,6 +227,81 @@ async def selectable_knowledge_base_ids(
     return set(values)
 
 
+async def _vector_candidates(
+    db: AsyncSession,
+    *,
+    query: str,
+    agent_id: int,
+    kb_ids: list[int],
+) -> tuple[dict[str, Any], list[Any]]:
+    """向量检索路：query embedding → Milvus 相似度 → 回表 PG 校验。
+
+    PG 是唯一事实源：Milvus 删除异步/compaction 延迟导致的陈旧命中、越权命中，
+    都会在回表 join（ready 状态 + 归属校验）时被自然丢弃。
+    绝不抛出：embedding/Milvus 不可用时返回 (meta, [])，调用方自动降级为关键词检索。
+    """
+    meta: dict[str, Any] = {
+        "vector_available": False,
+        "vector_reason": None,
+        "vector_candidate_count": 0,
+        "vector_latency_ms": None,
+        "embedding_latency_ms": None,
+    }
+    if not kb_ids:
+        meta["vector_reason"] = "no_kbs"
+        return meta, []
+    if not settings.vector_ready:
+        meta["vector_reason"] = "disabled"
+        return meta, []
+    try:
+        from app.services.embeddings import embed_texts
+        from app.services.vector_store import search_vectors
+
+        started = time.perf_counter()
+        query_vectors = await embed_texts([query], text_type="query")
+        meta["embedding_latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
+        started = time.perf_counter()
+        hits = await search_vectors(
+            query_vectors[0], agent_id=agent_id, kb_ids=kb_ids, limit=VECTOR_TOP_K
+        )
+        meta["vector_latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
+    except Exception as exc:
+        meta["vector_reason"] = type(exc).__name__
+        logger.warning("vector_retrieval_degraded agent=%s error=%s", agent_id, exc)
+        return meta, []
+    chunk_ids = [hit.chunk_id for hit in hits]
+    meta["vector_available"] = True
+    if not chunk_ids:
+        return meta, []
+    joined = (
+        await db.execute(
+            select(
+                KnowledgeChunk.id,
+                KnowledgeChunk.knowledge_base_id,
+                KnowledgeChunk.knowledge_document_id,
+                KnowledgeChunk.chunk_index,
+                KnowledgeChunk.content,
+                KnowledgeDocument.title,
+            )
+            .join(
+                KnowledgeDocument,
+                KnowledgeDocument.id == KnowledgeChunk.knowledge_document_id,
+            )
+            .join(KnowledgeBase, KnowledgeBase.id == KnowledgeChunk.knowledge_base_id)
+            .where(
+                KnowledgeChunk.id.in_(chunk_ids),
+                KnowledgeChunk.knowledge_base_id.in_(kb_ids),
+                or_(KnowledgeBase.agent_id == agent_id, KnowledgeBase.scope == "global"),
+                KnowledgeDocument.status == "ready",
+            )
+        )
+    ).all()
+    by_id = {row.id: row for row in joined}
+    ordered_rows = [by_id[chunk_id] for chunk_id in chunk_ids if chunk_id in by_id]
+    meta["vector_candidate_count"] = len(ordered_rows)
+    return meta, ordered_rows
+
+
 async def retrieve_knowledge(
     db: AsyncSession,
     *,
@@ -187,6 +340,12 @@ async def retrieve_knowledge(
         "used_document_count": 0,
         "used_fragment_count": 0,
         "retrieval_mode": "none",
+        "keyword_candidate_count": 0,
+        "vector_available": False,
+        "vector_reason": "not_attempted",
+        "vector_candidate_count": 0,
+        "vector_latency_ms": None,
+        "embedding_latency_ms": None,
         "fragments": [],
     }
     if not base_ids:
@@ -235,7 +394,24 @@ async def retrieve_knowledge(
     scored.sort(key=lambda item: (-item[0], item[1].id))
 
     matched_fragment_count = len(scored)
-    selected_rows = [row for _, row in scored[:MAX_RETRIEVAL_CHUNKS]]
+
+    # 双路融合：关键词排名 + 向量相似度排名 → RRF（量纲免疫）
+    vector_meta, vector_rows = await _vector_candidates(
+        db,
+        query=query,
+        agent_id=agent_id,
+        kb_ids=base_ids,
+    )
+    fused: dict[int, float] = {}
+    for rank, row in enumerate((row for _, row in scored)):
+        fused[row.id] = 1.0 / (RRF_K + rank + 1)
+    for rank, row in enumerate(vector_rows):
+        fused[row.id] = fused.get(row.id, 0.0) + 1.0 / (RRF_K + rank + 1)
+    row_by_id = {row.id: row for _, row in scored}
+    for row in vector_rows:
+        row_by_id.setdefault(row.id, row)
+    ordered_ids = sorted(fused, key=lambda chunk_id: (-fused[chunk_id], chunk_id))
+    selected_rows = [row_by_id[chunk_id] for chunk_id in ordered_ids[:MAX_RETRIEVAL_CHUNKS]]
 
     context_blocks: list[str] = []
     fragment_meta: list[dict[str, Any]] = []
@@ -276,7 +452,13 @@ async def retrieve_knowledge(
         ),
         "used_document_count": len({item["document_id"] for item in fragment_meta}),
         "used_fragment_count": len(fragment_meta),
-        "retrieval_mode": "matched" if fragment_meta else "none",
+        "retrieval_mode": (
+            ("hybrid" if vector_meta["vector_candidate_count"] else "keyword_only")
+            if fragment_meta
+            else "none"
+        ),
+        "keyword_candidate_count": matched_fragment_count,
+        **vector_meta,
         "fragments": fragment_meta,
     }
     return RetrievalResult(context="\n\n".join(context_blocks), usage=usage)

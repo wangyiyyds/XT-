@@ -43,6 +43,17 @@ def _price(provider: str, duration: int) -> tuple[int | None, str | None, str]:
             * Decimal(100)
         )
         return amount, "CNY", "按服务端配置的火山方舟账号单价估算，以实际账单为准。"
+    if provider == "volc_avatar" and settings.volc_avatar_cny_per_second is not None:
+        amount = math.ceil(
+            Decimal(str(settings.volc_avatar_cny_per_second))
+            * Decimal(duration)
+            * Decimal(100)
+        )
+        return (
+            amount,
+            "CNY",
+            "按服务端配置的火山数字人单价×口播秒数估算，以火山智能视觉服务账单为准。",
+        )
     return None, None, "当前账号没有可核验的服务端单价，暂不允许提交付费任务。"
 
 
