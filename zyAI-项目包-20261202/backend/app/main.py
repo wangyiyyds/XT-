@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sys
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -22,6 +23,13 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if settings.browser_enabled and not settings.browser_ready:
+        logger.warning(
+            "BROWSER_ENABLED=true 但当前解释器无法导入 playwright（%s）："
+            "浏览器自动发布/扫码登录将全部失败。多半是用了系统 Python 而非 backend\\.venv 启动，"
+            "请检查 IDE 运行配置解释器，并在正确环境执行 pip install -r requirements.txt。",
+            sys.executable,
+        )
     if settings.auto_create_schema:
         await create_schema()
     # inline 模式断点续跑：扫描被进程重启杀掉的 pending/processing 任务

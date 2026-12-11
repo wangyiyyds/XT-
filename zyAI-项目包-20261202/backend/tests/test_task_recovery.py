@@ -10,6 +10,9 @@ from app.tasks import recovery
 @pytest.fixture(autouse=True)
 def _inline_mode(monkeypatch):
     monkeypatch.setattr(settings, "task_mode", "inline")
+    # 恢复逻辑会真实重投存量 pending 发布记录（含其他测试文件遗留数据），
+    # 全局 no-op 防后台协程干扰共享 test.db；专项用例自行覆盖捕获调用
+    monkeypatch.setattr("app.tasks.dispatch.dispatch_publish", lambda *a, **k: "noop")
 
 
 _created: dict = {"task_ids": [], "script_ids": [], "topic_ids": [], "conv_ids": []}
@@ -122,3 +125,44 @@ async def asyncio_drain():
     import asyncio
 
     await asyncio.sleep(0)  # 让 create_task 的协程跑一拍
+
+
+async def test_pending_publish_records_are_redispatched(monkeypatch):
+    """inline 重启丢发的 pending 发布记录（执行器从未启动、零外部副作用）必须自动重投。"""
+    from app.models import PublishRecord, SocialAccount
+
+    dispatched: list[tuple[int, bool]] = []
+
+    def fake_dispatch(record_id, scheduled_at=None, *, browser=False):
+        dispatched.append((record_id, browser))
+        return "fake"
+
+    monkeypatch.setattr("app.tasks.dispatch.dispatch_publish", fake_dispatch)
+
+    async def _noop_video(task_id: int) -> None:
+        return None
+
+    monkeypatch.setattr(recovery, "process_video_task", _noop_video)
+    async with SessionLocal() as db:
+        account = SocialAccount(
+            agent_id=1, platform="douyin", platform_uid="u-rec-1", platform_nickname="恢复测试号",
+            access_token_encrypted="x", scope="browser_session", auth_mode="browser",
+            login_status="valid",
+        )
+        db.add(account)
+        await db.flush()
+        record = PublishRecord(
+            video_task_id=1, agent_id=1, social_account_id=account.id, platform="douyin",
+            title="重启丢发的单子", hashtags="", status="pending",
+        )
+        db.add(record)
+        await db.commit()
+        account_id, record_id = account.id, record.id
+    try:
+        await recovery.recover_orphan_tasks()
+        assert (record_id, True) in dispatched
+    finally:
+        async with SessionLocal() as db:
+            await db.execute(delete(PublishRecord).where(PublishRecord.id == record_id))
+            await db.execute(delete(SocialAccount).where(SocialAccount.id == account_id))
+            await db.commit()

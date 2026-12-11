@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.routes import (
     admin_applications,
     auth,
+    browser_accounts,
     content_marketing,
     dashboard,
     interactions,
@@ -40,3 +41,4 @@ api_router.include_router(dashboard.router)
 if not settings.content_only_mode:
     api_router.include_router(video_tasks.router)
     api_router.include_router(publishing.router)
+    api_router.include_router(browser_accounts.router)

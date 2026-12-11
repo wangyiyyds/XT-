@@ -192,6 +192,21 @@ async def process_video_task(task_id: int) -> None:
 
 
 async def process_publish_record(record_id: int) -> None:
+    # 浏览器扫码账号先探测分流：执行器要横跨数分钟的子进程作业，
+    # 绝不能被本函数的读事务包住（SQLite 长事务会锁死后续写入），故提前独立返回。
+    async with SessionLocal() as probe:
+        account_mode = await probe.scalar(
+            select(SocialAccount.auth_mode)
+            .join(PublishRecord, PublishRecord.social_account_id == SocialAccount.id)
+            .where(PublishRecord.id == record_id)
+        )
+    if account_mode == "browser":
+        # 惰性导入避免未装 playwright 时影响本模块加载；守卫逻辑在执行器内自洽
+        from app.services.browser.executor import process_browser_publish_record
+
+        await process_browser_publish_record(record_id)
+        return
+
     async with SessionLocal() as db:
         record = await db.get(PublishRecord, record_id)
         if record is None or record.status == "published":
@@ -311,6 +326,8 @@ async def sync_interactions() -> dict[str, int]:
             account = await db.get(SocialAccount, record.social_account_id)
             if account is None or account.status != "active":
                 continue
+            if account.auth_mode != "oauth":
+                continue  # manual/browser 账号没有官方 API；browser 指标走回采任务
             try:
                 access_token = await ensure_account_access_token(db, account)
                 credentials = AccountCredentials(

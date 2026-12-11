@@ -631,6 +631,29 @@ class AIVideoService:
             return settings.volc_avatar_image_url, None
         return "", None
 
+    @staticmethod
+    def _preflight_avatar_audio(narration: Path) -> None:
+        """提交前预检口播时长（1.5 路线实测上限 65 秒）：超限本地报错，省一次必败的远程排队。
+        测不出时长不拦截（远端仍会校验），只做能力范围内的预防。"""
+        from app.services.volc_visual import audio_max_seconds
+
+        limit = audio_max_seconds()
+        if not limit:
+            return
+        try:
+            import wave
+
+            with wave.open(str(narration), "rb") as wf:
+                seconds = wf.getnframes() / (wf.getframerate() or 1)
+        except Exception:
+            return
+        if seconds > limit:
+            raise ExternalServiceError(
+                f"口播音频约 {seconds:.0f} 秒，超过当前数字人模型上限 {limit} 秒："
+                "请精简文案后重试，或把 VOLC_AVATAR_REQ_KEY 切回 2.0"
+                "（realman_avatar_picture_omni20_cvtob，≤300 秒）"
+            )
+
     async def _volc_avatar(
         self,
         plan: ScriptPlan,
@@ -648,6 +671,7 @@ class AIVideoService:
         task_id_remote = str(current.get("provider_task_id") or "")
         if not task_id_remote:
             narration = await self._build_avatar_audio(plan, work_dir)
+            self._preflight_avatar_audio(narration)
             await on_progress(20)
             # 火山媒体拉取不吃签名 URL（对照实验确认）→ 对象级 public-read 直链，
             # 随机路径防枚举，任务结束由 processing 收尾删除 + OSS 生命周期兜底

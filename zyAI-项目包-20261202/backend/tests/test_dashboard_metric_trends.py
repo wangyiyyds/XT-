@@ -184,3 +184,18 @@ async def test_trend_access_control(client, request):
         f"/api/v1/dashboard/publish-metrics/{record_id}/trend", headers=headers_b
     )
     assert foreign.status_code == 404, foreign.text
+
+
+async def test_platform_stats_always_lists_four_platforms(client, request):
+    """数据看板平台表现恒含四平台行（含小红书），不再硬编码三平台；无记录也显示 0"""
+    agent_id, headers = await _user(client, request, "stats")
+    await _make_publish_record(agent_id, platform="xiaohongshu")
+
+    resp = await client.get(
+        "/api/v1/dashboard/platform-stats", params={"range": "30d"}, headers=headers
+    )
+    assert resp.status_code == 200, resp.text
+    items = resp.json()["items"]
+    assert [i["platform"] for i in items] == ["douyin", "kuaishou", "wechat", "xiaohongshu"]
+    assert items[3]["publishes"] == 1
+    assert items[0]["publishes"] == 0  # 空平台占位行照旧存在

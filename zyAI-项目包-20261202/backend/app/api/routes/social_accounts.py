@@ -175,6 +175,10 @@ async def delete_social_account(
     account.refresh_token_encrypted = None
     account.token_expires_at = None
     account.scope = ""
+    # 登录态一并作废：徽标只读 login_status，不解绑侧重置的话，
+    # 不过滤 status 的查询（topics.py:485 刷新入口）会把已解绑账号显示成「登录有效」
+    account.login_status = "pending_scan"
+    account.last_login_at = None
     account.metadata_json = {"disconnected_at": datetime.now(timezone.utc).isoformat()}
     await db.commit()
     return MessageResponse(message="平台账号已解绑")

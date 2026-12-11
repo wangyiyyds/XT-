@@ -28,7 +28,7 @@ API_VERSION = "2022-08-31"
 # 签名服务名固定 cv（工单确认），与 URL 域名 visual.volcengineapi.com 无关
 SIGN_SERVICE = "cv"
 AVATAR_REQ_KEY = "realman_avatar_creation_task"
-OMNI15_REQ_KEY = "jimeng_r…mni_v15"
+OMNI15_REQ_KEY = "jimeng_realman_avatar_picture_omni_v15"
 OMNI20_REQ_KEY = "realman_avatar_picture_omni20_cvtob"
 
 
@@ -46,6 +46,20 @@ def _require_configured() -> None:
 def requires_image(req_key: str | None = None) -> bool:
     """当前 req_key 是否走"形象图片 + 音频"路线（OmniHuman）。克隆形象路线走 resource_id，不需要。"""
     return bool(_route(req_key or settings.volc_avatar_req_key or AVATAR_REQ_KEY)[2])
+
+
+def audio_max_seconds(req_key: str | None = None) -> int | None:
+    """各路线口播音频时长上限（秒）；None=未知不设防。
+
+    1.5 实测火山算法报 invalid audio length[min:0][max:65]；2.0 官方 ≤300s。
+    提交前预检可省掉一次注定失败的远程排队调用。
+    """
+    key = req_key or settings.volc_avatar_req_key or AVATAR_REQ_KEY
+    if key == OMNI20_REQ_KEY or key.endswith("_cvtob") or "omni20" in key:
+        return 300
+    if key == OMNI15_REQ_KEY or "omni" in key:
+        return 65
+    return None
 
 
 def _route(req_key: str) -> tuple[str, str, str]:

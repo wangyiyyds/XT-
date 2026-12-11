@@ -16,6 +16,104 @@ def _missing(fields: dict[str, str]) -> list[str]:
     return [name for name, value in fields.items() if not value]
 
 
+def _browser_missing() -> list[str]:
+    if not settings.browser_enabled:
+        return ["BROWSER_ENABLED"]
+    import importlib.util
+
+    if importlib.util.find_spec("playwright") is None:
+        return ["playwright 未安装（pip install playwright）"]
+    return []
+
+
+def _platform_capabilities(
+    *,
+    browser_ready: bool,
+    douyin_configured: bool,
+    douyin_missing: list[str],
+    kuaishou_configured: bool,
+    kuaishou_missing: list[str],
+    wechat_official: bool,
+    wechat_missing: list[str],
+) -> dict[str, Any]:
+    """浏览器扫码模式就绪时四平台都走 browser_qr 自动发布；未就绪时维持官方/手动语义，
+    小红书仅在 browser 模式出现（官方开放平台个人不可申请）。"""
+    browser_missing = _browser_missing()
+
+    def browser_entry(official_ready: bool, official: dict[str, Any]) -> dict[str, Any]:
+        if not browser_ready:
+            return official
+        # configured 必须一并覆盖：浏览器扫码不需要官方密钥，沿用官方凭证判据会让
+        # 明明可用的扫码平台在前端永远"待填密钥"、永远不计入"N/4 平台可用"（2026-12-10 反馈）。
+        return {
+            **official,
+            "mode": "browser_qr",
+            "configured": True,
+            "auto_publish": True,
+            "missing": browser_missing,
+        }
+
+    return {
+        "douyin": browser_entry(
+            douyin_configured,
+            {
+                "mode": "oauth",
+                "configured": douyin_configured,
+                "auto_publish": douyin_configured,
+                "comments": douyin_configured,
+                "messages": False,
+                "missing": douyin_missing,
+            },
+        ),
+        "kuaishou": browser_entry(
+            kuaishou_configured,
+            {
+                "mode": "oauth",
+                "configured": kuaishou_configured,
+                "auto_publish": kuaishou_configured,
+                "comments": bool(
+                    kuaishou_configured
+                    and settings.kuaishou_comment_list_path
+                    and settings.kuaishou_comment_reply_path
+                ),
+                "messages": False,
+                "missing": kuaishou_missing,
+            },
+        ),
+        # 官方凭证可用时官方优先；否则 browser 就绪走 browser_qr；再否则维持手动交接
+        "wechat": (
+            {
+                "mode": "official",
+                "configured": True,
+                "auto_publish": True,
+                "comments": False,
+                "messages": False,
+                "missing": [],
+            }
+            if wechat_official
+            else browser_entry(
+                False,
+                {
+                    "mode": "manual",
+                    "configured": True,
+                    "auto_publish": False,
+                    "comments": False,
+                    "messages": False,
+                    "missing": wechat_missing,
+                },
+            )
+        ),
+        "xiaohongshu": {
+            "mode": "browser_qr" if browser_ready else "manual",
+            "configured": True,
+            "auto_publish": browser_ready,
+            "comments": False,
+            "messages": False,
+            "missing": browser_missing,
+        },
+    }
+
+
 def get_capabilities() -> dict[str, Any]:
     sms_configured = settings.sms_provider == "console" or (
         settings.sms_provider == "aliyun"
@@ -49,6 +147,7 @@ def get_capabilities() -> dict[str, Any]:
         )
     )
     ffmpeg_configured = _ffmpeg_available()
+    browser_ready = settings.browser_enabled and not _browser_missing()
 
     douyin_configured = all(
         (
@@ -326,36 +425,15 @@ def get_capabilities() -> dict[str, Any]:
             },
             "missing": classic_missing,
         },
-        "platforms": {
-            "douyin": {
-                "mode": "oauth",
-                "configured": douyin_configured,
-                "auto_publish": douyin_configured,
-                "comments": douyin_configured,
-                "messages": False,
-                "missing": douyin_missing,
-            },
-            "kuaishou": {
-                "mode": "oauth",
-                "configured": kuaishou_configured,
-                "auto_publish": kuaishou_configured,
-                "comments": bool(
-                    kuaishou_configured
-                    and settings.kuaishou_comment_list_path
-                    and settings.kuaishou_comment_reply_path
-                ),
-                "messages": False,
-                "missing": kuaishou_missing,
-            },
-            "wechat": {
-                "mode": "official" if wechat_official else "manual",
-                "configured": True,
-                "auto_publish": wechat_official,
-                "comments": False,
-                "messages": False,
-                "missing": wechat_missing,
-            },
-        },
+        "platforms": _platform_capabilities(
+            browser_ready=browser_ready,
+            douyin_configured=douyin_configured,
+            douyin_missing=douyin_missing,
+            kuaishou_configured=kuaishou_configured,
+            kuaishou_missing=kuaishou_missing,
+            wechat_official=wechat_official,
+            wechat_missing=wechat_missing,
+        ),
         "knowledge": {
             "lexiang": {
                 "mode": "openapi",

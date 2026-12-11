@@ -21,6 +21,9 @@ alibabacloud-tea-openapi==0.3.*
 alibabacloud-tea-util==0.3.*
 pymilvus==2.5.*
 beautifulsoup4==4.13.*
+# 浏览器自动化发布（有头 persistent profile，复用本机 Chrome；无 Chrome 时 python -m playwright install chromium）
+playwright>=1.49,<1.51
+portalocker>=2.10,<2.11
 pytest==8.3.*
 pytest-asyncio==0.25.*
 ruff==0.9.*

@@ -149,6 +149,24 @@ class Settings(BaseSettings):
     wechat_upload_path: str = ""
     wechat_publish_path: str = ""
 
+    # 浏览器自动化发布（Playwright 有头 + 平台×账号独立 persistent profile，扫码登录）。
+    # 违反平台 ToS 有封号风险：低频发布、单 IP 少量账号，账号安全由使用者自负。
+    browser_enabled: bool = False
+    browser_profile_root: str = ".local/browser-profiles"
+    browser_work_root: str = ".local/browser-jobs"
+    browser_channel: Literal["chrome", "msedge", "chromium"] = "chrome"
+    browser_headless: bool = False
+    browser_slow_mo_ms: int = Field(default=120, ge=0, le=500)
+    browser_action_delay_min: float = Field(default=0.4, ge=0.0, le=5.0)
+    browser_action_delay_max: float = Field(default=1.6, ge=0.1, le=10.0)
+    browser_login_session_timeout: int = Field(default=300, ge=60, le=900)
+    browser_publish_timeout: int = Field(default=900, ge=120, le=3600)
+    browser_lock_wait_seconds: int = Field(default=1800, ge=60, le=7200)
+    browser_auto_login_session: bool = True
+    browser_stale_after_hours: int = Field(default=12, ge=1, le=168)
+    browser_collect_batch: int = Field(default=2, ge=1, le=5)
+    browser_min_publish_gap_hours: int = Field(default=2, ge=0, le=72)
+
     # 腾讯乐享知识库 OpenAPI（凭证在乐享企业管理后台【开发】-【接口凭证管理】创建，
     # 部署机出口 IP 需加入可信 IP 白名单；未配置时乐享功能整体静默关闭）
     lexiang_api_base: str = "https://lxapi.lexiangla.com/cgi-bin"
@@ -253,6 +271,15 @@ class Settings(BaseSettings):
     @property
     def volc_avatar_configured(self) -> bool:
         return bool(self.volc_access_key and self.volc_secret_key and self.volc_avatar_resource_id)
+
+    @property
+    def browser_ready(self) -> bool:
+        """浏览器自动发布可用 = 总开关开启且 playwright 可导入（find_spec 不真正 import，零成本）。"""
+        if not self.browser_enabled:
+            return False
+        import importlib.util
+
+        return importlib.util.find_spec("playwright") is not None
 
     @property
     def project_root(self) -> Path:

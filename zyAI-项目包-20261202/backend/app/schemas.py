@@ -1059,6 +1059,9 @@ class SocialAccountResponse(BaseModel):
     platform_nickname: str
     platform_avatar: str | None
     scope: str
+    auth_mode: str = "oauth"
+    login_status: str = "unknown"
+    last_login_at: datetime | None = None
     metadata_json: dict
     status: str
     token_expires_at: datetime | None
@@ -1070,15 +1073,42 @@ class SocialAccountListResponse(BaseModel):
     items: list[SocialAccountResponse]
 
 
+class BrowserAccountCreateRequest(BaseModel):
+    platform: Literal["douyin", "kuaishou", "wechat", "xiaohongshu"]
+    platform_nickname: str = Field(default="", max_length=100)
+
+
+class BrowserLoginSessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    social_account_id: int
+    platform: str
+    kind: str
+    status: str
+    qr_updated_at: datetime | None = None
+    error_msg: str | None
+    result_json: dict
+    expires_at: datetime
+    finished_at: datetime | None
+    created_at: datetime
+
+
 class PublishCreateRequest(BaseModel):
     video_task_id: int
-    platforms: list[Literal["douyin", "kuaishou", "wechat"]] = Field(
+    platforms: list[Literal["douyin", "kuaishou", "wechat", "xiaohongshu"]] = Field(
         min_length=1,
-        max_length=3,
+        max_length=4,
     )
     title: str = Field(min_length=1, max_length=200)
     hashtags: list[str] = Field(default_factory=list, max_length=20)
     scheduled_at: datetime | None = None
+    # 多账号扇出：给定则每个账号一条记录（须属于本 agent、status=active、平台匹配）；
+    # 为空则沿用旧行为（每平台取最新一个 active 账号）
+    account_ids: list[int] | None = Field(default=None, max_length=10)
+    # mode="manual"：无视平台能力强制走手动交接（waiting_manual + 交接单），
+    # 免绑账号、不投递 Celery；默认 "auto" 保持旧语义
+    mode: Literal["auto", "manual"] = "auto"
 
 
 class PublishRecordResponse(BaseModel):
@@ -1099,6 +1129,7 @@ class PublishRecordResponse(BaseModel):
     retry_count: int
     metrics_json: dict
     manual_handoff_json: dict
+    browser_json: dict = Field(default_factory=dict)
     created_at: datetime
 
 
@@ -1111,6 +1142,135 @@ class PublishListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class PublishPreferenceResponse(BaseModel):
+    # 恒含四个平台码；无偏好行 = 全开
+    platforms: dict[str, bool]
+
+
+class PublishPreferenceUpdate(BaseModel):
+    # 提交的即为"纳入一键自动化发布"的平台集合；空列表 = 全关
+    platforms: list[Literal["douyin", "kuaishou", "wechat", "xiaohongshu"]] = Field(
+        max_length=4,
+    )
+
+
+class PublishOneClickRequest(BaseModel):
+    # 不接收 platforms：一键发布的平台集合以服务端偏好为准，防前端状态漂移
+    video_task_id: int
+    title: str = Field(min_length=1, max_length=200)
+    hashtags: list[str] = Field(default_factory=list, max_length=20)
+    scheduled_at: datetime | None = None
+
+
+class PublishSkipItem(BaseModel):
+    platform: str
+    reason: Literal["unbound", "capability_off"]
+
+
+class PublishOneClickResponse(BaseModel):
+    items: list[PublishRecordResponse]
+    skipped: list[PublishSkipItem] = Field(default_factory=list)
+
+
+class PublishMetricsItem(BaseModel):
+    record_id: int
+    title: str
+    status: str
+    published_at: datetime | None = None
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    last_synced_at: str | None = None
+
+
+class PublishMetricsAccount(BaseModel):
+    account_id: int
+    platform_nickname: str
+    login_status: str
+    works: int = 0
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    # browser 采集节奏（SocialAccount.metadata_json）
+    last_collect_at: str | None = None
+    next_collect_at: str | None = None
+    last_collect_error: str | None = None
+
+
+class PublishMetricsDm(BaseModel):
+    # unread=未读数（抖音/快手只有这个）；chats_30d/msgs_30d=近30天会话/消息数（小红书/视频号）
+    kind: str
+    value: int
+    collected_at: str | None = None
+
+
+class PublishMetricsPlatform(BaseModel):
+    works: int = 0
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    last_synced_at: str | None = None
+    dm: PublishMetricsDm | None = None
+    accounts: list[PublishMetricsAccount] = Field(default_factory=list)
+    items: list[PublishMetricsItem] = Field(default_factory=list)
+
+
+class PublishMetricsSummaryResponse(BaseModel):
+    days: int
+    # 恒含四个平台码（无数据也是全 0），前端直接按平台渲染
+    platforms: dict[str, PublishMetricsPlatform]
+
+
+class TopicPlatformMetricItem(BaseModel):
+    record_id: int
+    title: str
+    status: str
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    last_synced_at: str | None = None
+
+
+class TopicPlatformMetricRow(BaseModel):
+    platform: str
+    works: int = 0
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    shares: int = 0
+    last_synced_at: str | None = None
+    # 浏览器回采最近一轮的完成时间与失败原因（selector_drift / 登录失效等）。空手而归也要能被
+    # 看见：以前失败只写进 metadata_json，前端靠 last_synced_at 是否前进判断完成，于是表现成
+    # 「点了刷新转 60 秒然后超时」，用户无从知道是页面结构变了还是没登录。
+    collect_at: str | None = None
+    collect_error: str | None = None
+    items: list[TopicPlatformMetricItem] = Field(default_factory=list)
+
+
+class TopicPlatformMetricsResponse(BaseModel):
+    days: int
+    # 只列该话题有已发布/审核中记录的平台
+    platforms: list[TopicPlatformMetricRow]
+
+
+class TopicMetricsRefreshAccount(BaseModel):
+    account_id: int
+    platform: str
+    login_status: str
+    # queued=已发起采集；cooldown=冷却中；login_invalid=需重新扫码；unbound=账号已解绑
+    gate: Literal["queued", "cooldown", "login_invalid", "unbound"]
+    minutes_left: int = 0
+
+
+class TopicMetricsRefreshResponse(BaseModel):
+    accounts: list[TopicMetricsRefreshAccount]
+    started: int
 
 
 class CommentResponse(BaseModel):

@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 
 from app.dependencies import CurrentAgent, DatabaseSession
 from app.models import (
+    PUBLISH_PLATFORM_CODES,
     Comment,
     PublishMetricSnapshot,
     PublishRecord,
@@ -146,7 +147,7 @@ async def platform_stats(
     }[range_value]
     records = await _records_since(db, current_agent.id, start)
     items = []
-    for platform in ("douyin", "kuaishou", "wechat"):
+    for platform in PUBLISH_PLATFORM_CODES:
         platform_records = [record for record in records if record.platform == platform]
         items.append(
             PlatformStatsItem(

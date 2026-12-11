@@ -20,20 +20,29 @@ def publish_record(self, record_id: int) -> None:
     run_async(lambda: process_publish_record(record_id))
 
 
-async def _due_record_ids() -> list[int]:
+async def _due_records() -> list[tuple[int, bool]]:
+    from app.models import SocialAccount
+
     async with SessionLocal() as db:
-        records = (
-            await db.scalars(
-                select(PublishRecord.id).where(
+        rows = (
+            await db.execute(
+                select(PublishRecord.id, SocialAccount.auth_mode)
+                .outerjoin(SocialAccount, PublishRecord.social_account_id == SocialAccount.id)
+                .where(
                     PublishRecord.status == "scheduled",
                     PublishRecord.scheduled_at <= datetime.now(timezone.utc),
                 )
             )
         ).all()
-        return list(records)
+        return [(rid, mode == "browser") for rid, mode in rows]
 
 
 @celery_app.task(name="app.tasks.publishing.publish_due_records")
 def publish_due_records() -> None:
-    for record_id in run_async(_due_record_ids):
-        publish_record.delay(record_id)
+    from app.tasks.browser_publish import browser_publish_record
+
+    for record_id, is_browser in run_async(_due_records):
+        if is_browser:
+            browser_publish_record.delay(record_id)
+        else:
+            publish_record.delay(record_id)

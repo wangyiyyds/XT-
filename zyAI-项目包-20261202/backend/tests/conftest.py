@@ -21,6 +21,9 @@ os.environ["VOLC_AVATAR_CNY_PER_SECOND"] = ""
 os.environ["VOLC_TTS_API_KEY"] = ""
 # 测试进程永远用本地存储，杜绝真实 OSS 写删
 os.environ["STORAGE_PROVIDER"] = "local"
+# 浏览器自动发布开关不跟随开发者本地 .env（开启会让 wechat/抖音等能力翻成 auto_publish，
+# 打爆手动交接类用例的默认预期）；browser 专项用例自行 monkeypatch 打开
+os.environ["BROWSER_ENABLED"] = "false"
 
 from app.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402

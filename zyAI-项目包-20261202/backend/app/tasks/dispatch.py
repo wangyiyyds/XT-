@@ -24,16 +24,25 @@ def dispatch_video(task_id: int) -> str:
     return f"inline-video-{task_id}"
 
 
-def dispatch_publish(record_id: int, scheduled_at: datetime | None = None) -> str:
+def dispatch_publish(
+    record_id: int, scheduled_at: datetime | None = None, *, browser: bool = False
+) -> str:
     if settings.task_mode == "celery":
-        result = publish_record.apply_async(
-            args=[record_id],
-            eta=scheduled_at,
-        )
+        if browser:
+            # 浏览器作业走独立 browser 队列（task_routes 同源），避免占死默认 worker
+            from app.tasks.browser_publish import browser_publish_record
+
+            result = browser_publish_record.apply_async(args=[record_id], eta=scheduled_at)
+        else:
+            result = publish_record.apply_async(
+                args=[record_id],
+                eta=scheduled_at,
+            )
         return str(result.id)
     if scheduled_at and scheduled_at > datetime.now(timezone.utc):
         asyncio.create_task(_run_at(scheduled_at, record_id))
     else:
+        # inline 统一进 process_publish_record，内部按 auth_mode 分流（执行器不依赖 playwright 父导入）
         asyncio.create_task(process_publish_record(record_id))
     return f"inline-publish-{record_id}"
 
@@ -46,6 +55,19 @@ def dispatch_sync() -> str:
 
     asyncio.create_task(sync_interactions())
     return "inline-sync"
+
+
+def dispatch_collect_accounts(account_ids: list[int]) -> str:
+    if settings.task_mode == "celery":
+        from app.tasks.browser_metrics import collect_accounts_metrics
+
+        result = collect_accounts_metrics.delay(account_ids)
+        return str(result.id)
+    from app.services.browser.collect import collect_for_accounts
+
+    # 手动回采自开 SessionLocal，不依赖请求会话；子进程最长 300s，放后台跑
+    asyncio.create_task(collect_for_accounts(account_ids))
+    return f"inline-collect-{account_ids[0] if account_ids else 0}"
 
 
 def dispatch_daily_topic_generation(agent_id: int, force: bool = True) -> str:

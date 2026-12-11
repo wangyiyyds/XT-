@@ -224,6 +224,13 @@ class SocialAccount(Base):
     refresh_token_encrypted: Mapped[str | None] = mapped_column(Text)
     token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     scope: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    # oauth=官方开放平台 token；manual=人工交接（老微信账号）；browser=浏览器扫码登录态（profile 目录）
+    auth_mode: Mapped[str] = mapped_column(
+        String(20), default="oauth", index=True, nullable=False
+    )
+    # browser 账号专用：unknown|pending_scan|valid|expired|blocked
+    login_status: Mapped[str] = mapped_column(String(20), default="unknown", nullable=False)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     metadata_json: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, default=dict, nullable=False)
     status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
@@ -232,6 +239,34 @@ class SocialAccount(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
     )
+
+
+class BrowserLoginSession(TimestampMixin, Base):
+    """浏览器扫码登录会话：子进程持续截 QR 图，前端轮询本表状态直到终态。"""
+
+    __tablename__ = "browser_login_sessions"
+    __table_args__ = (
+        Index("ix_browser_login_sessions_account_status", "social_account_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    agent_id: Mapped[int] = mapped_column(
+        ForeignKey("agents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    social_account_id: Mapped[int] = mapped_column(
+        ForeignKey("social_accounts.id", ondelete="CASCADE"), nullable=False
+    )
+    platform: Mapped[str] = mapped_column(String(20), nullable=False)
+    # login=扫码绑定；recheck=登录态检测（无 QR）
+    kind: Mapped[str] = mapped_column(String(16), default="login", nullable=False)
+    # waiting_scan|scanned|success|expired|failed|cancelled
+    status: Mapped[str] = mapped_column(String(20), default="waiting_scan", index=True, nullable=False)
+    # 服务端工作目录内 qr.png 路径——仅鉴权接口读取，不进 /media 静态挂载
+    qr_path: Mapped[str | None] = mapped_column(String(500))
+    result_json: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, default=dict, nullable=False)
+    error_msg: Mapped[str | None] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class KnowledgeBase(TimestampMixin, Base):
@@ -1070,9 +1105,30 @@ class PublishRecord(Base):
     manual_handoff_json: Mapped[dict[str, Any]] = mapped_column(
         JSON_TYPE, default=dict, nullable=False
     )
+    # browser 发布诊断：{error_kind, failure_screenshot, job_dir, finished_at, duration_s, ...}
+    browser_json: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
+
+
+PUBLISH_PLATFORM_CODES = ("douyin", "kuaishou", "wechat", "xiaohongshu")
+
+
+class PublishPreference(TimestampMixin, Base):
+    """一键自动化发布的 per-agent 平台开关。无行 = 四平台全开（默认在读取端，不做回填）。"""
+
+    __tablename__ = "publish_preferences"
+    __table_args__ = (
+        UniqueConstraint("agent_id", name="uq_publish_preference_agent"),
+    )
+
+    id: Mapped[int] = mapped_column(PK_TYPE, primary_key=True, autoincrement=True)
+    agent_id: Mapped[int] = mapped_column(
+        ForeignKey("agents.id", ondelete="CASCADE"), unique=True, index=True, nullable=False
+    )
+    # {"douyin": true, "kuaishou": true, "wechat": false, "xiaohongshu": true}
+    platforms_json: Mapped[dict[str, bool]] = mapped_column(JSON_TYPE, default=dict, nullable=False)
 
 
 class PublishMetricSnapshot(Base):

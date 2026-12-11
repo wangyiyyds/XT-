@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from datetime import date as date_type
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, status
@@ -13,7 +13,18 @@ from sqlalchemy import func, select
 
 from app.database import SessionLocal
 from app.dependencies import CurrentAgent, DatabaseSession, PersonaReadyAgent
-from app.models import Agent, Conversation, Script, Topic, TopicPerformance, UsageLog
+from app.models import (
+    PUBLISH_PLATFORM_CODES,
+    Agent,
+    Conversation,
+    PublishRecord,
+    Script,
+    SocialAccount,
+    Topic,
+    TopicPerformance,
+    UsageLog,
+    VideoTask,
+)
 from app.schemas import (
     ChatRequest,
     ConversationResponse,
@@ -22,15 +33,21 @@ from app.schemas import (
     ScriptResponse,
     TopicCreateRequest,
     TopicListResponse,
+    TopicMetricsRefreshAccount,
+    TopicMetricsRefreshResponse,
     TopicPerformanceResponse,
     TopicPerformanceUpdateRequest,
+    TopicPlatformMetricItem,
+    TopicPlatformMetricRow,
+    TopicPlatformMetricsResponse,
     TopicResponse,
     TopicUpdateRequest,
 )
 from app.config import settings
 from app.services.avatar_chat import handle_avatar_confirm, is_feature_live, match_confirm_intent
 from app.services.daily_topics import ensure_daily_topics_block, spec_for_video_type
-from app.tasks.dispatch import dispatch_daily_topic_generation
+from app.services.browser.collect import account_gate_state
+from app.tasks.dispatch import dispatch_collect_accounts, dispatch_daily_topic_generation
 from app.services.knowledge import (
     retrieve_compliance_context,
     retrieve_knowledge,
@@ -371,6 +388,136 @@ async def update_topic_performance(
     await db.commit()
     await db.refresh(performance)
     return performance
+
+
+TOPIC_METRICS_WINDOW_DAYS = 30
+
+
+async def _topic_publish_records(db, topic_id: int, agent_id: int) -> list[PublishRecord]:
+    # 话题→脚本→视频→发布记录 反查；口径与浏览器回采窗口一致（只采/只显近30天）
+    return list(
+        await db.scalars(
+            select(PublishRecord)
+            .join(VideoTask, PublishRecord.video_task_id == VideoTask.id)
+            .join(Script, VideoTask.script_id == Script.id)
+            .where(
+                Script.topic_id == topic_id,
+                PublishRecord.agent_id == agent_id,
+                PublishRecord.status.in_(("published", "pending_review")),
+                PublishRecord.created_at
+                >= datetime.now(timezone.utc) - timedelta(days=TOPIC_METRICS_WINDOW_DAYS),
+            )
+            .order_by(PublishRecord.created_at.desc())
+        )
+    )
+
+
+@router.get("/{topic_id}/performance/platform-metrics", response_model=TopicPlatformMetricsResponse)
+async def topic_platform_metrics(
+    topic_id: int,
+    current_agent: CurrentAgent,
+    db: DatabaseSession,
+) -> TopicPlatformMetricsResponse:
+    topic = await _get_owned_topic(db, topic_id, current_agent.id)
+    records = await _topic_publish_records(db, topic.id, current_agent.id)
+    buckets: dict[str, TopicPlatformMetricRow] = {}
+    for record in records:
+        bucket = buckets.get(record.platform)
+        if bucket is None:
+            bucket = TopicPlatformMetricRow(platform=record.platform)
+            buckets[record.platform] = bucket
+        metrics = record.metrics_json or {}
+        values = {
+            key: int(metrics.get(key) or 0) for key in ("views", "likes", "comments", "shares")
+        }
+        bucket.works += 1
+        for key, value in values.items():
+            setattr(bucket, key, getattr(bucket, key) + value)
+        synced_at = metrics.get("last_synced_at")
+        synced_at = synced_at if isinstance(synced_at, str) else None
+        if synced_at and synced_at > (bucket.last_synced_at or ""):
+            bucket.last_synced_at = synced_at
+        bucket.items.append(
+            TopicPlatformMetricItem(
+                record_id=record.id,
+                title=record.title,
+                status=record.status,
+                last_synced_at=synced_at,
+                **values,
+            )
+        )
+    # 采集轮次与失败原因按平台透出。collect_at 是「这一轮跑完了没」的唯一可靠判据：
+    # last_collect_at/last_collect_error 每轮回采（无论成败）都会覆盖，取各账号最新那条。
+    account_ids = {r.social_account_id for r in records if r.social_account_id}
+    if account_ids:
+        newest: dict[str, tuple[str, str | None]] = {}
+        accounts = await db.scalars(
+            select(SocialAccount).where(SocialAccount.id.in_(account_ids))
+        )
+        for acc in accounts:
+            if acc.auth_mode != "browser":
+                continue
+            meta = acc.metadata_json or {}
+            at = str(meta.get("last_collect_at") or "")
+            if not at:
+                continue
+            err = meta.get("last_collect_error")
+            if at >= newest.get(acc.platform, ("", None))[0]:
+                newest[acc.platform] = (at, str(err)[:200] if err else None)
+        for platform, row in buckets.items():
+            at, err = newest.get(platform, ("", None))
+            row.collect_at = at or None
+            row.collect_error = err
+    ordered = [
+        buckets[p] for p in PUBLISH_PLATFORM_CODES if p in buckets
+    ] + [row for p, row in buckets.items() if p not in PUBLISH_PLATFORM_CODES]
+    return TopicPlatformMetricsResponse(days=TOPIC_METRICS_WINDOW_DAYS, platforms=ordered)
+
+
+@router.post("/{topic_id}/performance/refresh-metrics", response_model=TopicMetricsRefreshResponse)
+async def refresh_topic_metrics(
+    topic_id: int,
+    current_agent: CurrentAgent,
+    db: DatabaseSession,
+) -> TopicMetricsRefreshResponse:
+    # 手动定向回采：话题关联的浏览器账号逐个拉起采集子进程（10 分钟冷却在 gate 里挡）
+    if not settings.browser_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="浏览器自动回采未启用（BROWSER_ENABLED），可在上方手动填写平台数据",
+        )
+    topic = await _get_owned_topic(db, topic_id, current_agent.id)
+    records = await _topic_publish_records(db, topic.id, current_agent.id)
+    account_ids = list(dict.fromkeys(r.social_account_id for r in records if r.social_account_id))
+    accounts = (
+        list(
+            await db.scalars(
+                select(SocialAccount)
+                .where(SocialAccount.id.in_(account_ids))
+                .order_by(SocialAccount.created_at.desc())
+            )
+        )
+        if account_ids
+        else []
+    )
+    now = datetime.now(timezone.utc)
+    rows: list[TopicMetricsRefreshAccount] = []
+    queued: list[int] = []
+    for account in accounts:
+        state = account_gate_state(account, now)
+        if state["gate"] == "queued":
+            queued.append(account.id)
+        rows.append(
+            TopicMetricsRefreshAccount(
+                account_id=account.id,
+                platform=account.platform,
+                login_status=account.login_status,
+                **state,
+            )
+        )
+    if queued:
+        dispatch_collect_accounts(queued)
+    return TopicMetricsRefreshResponse(accounts=rows, started=len(queued))
 
 
 @router.get("/{topic_id}/conversations", response_model=list[ConversationResponse])
